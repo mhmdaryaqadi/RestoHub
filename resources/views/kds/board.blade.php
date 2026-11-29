@@ -315,7 +315,7 @@ function kdsBoardApp() {
         },
 
         get waitingOrders() {
-            return this.orders.filter(o => o.order_status === 'pending' || o.order_status === 'received');
+            return this.orders.filter(o => o.order_status === 'received');
         },
 
         get cookingOrders() {

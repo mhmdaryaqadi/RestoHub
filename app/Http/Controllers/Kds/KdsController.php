@@ -188,7 +188,7 @@ class KdsController extends Controller
     private function buildActiveOrdersPayload(): array
     {
         $orders = Order::with(['table', 'items.menu', 'items.modifiers'])
-            ->whereIn('order_status', ['pending', 'received', 'cooking', 'ready'])
+            ->whereIn('order_status', ['received', 'cooking', 'ready'])
             ->whereDate('created_at', today())
             ->orderBy('created_at', 'asc')
             ->get();
@@ -236,9 +236,9 @@ class KdsController extends Controller
             ];
         })->values()->all();
 
-        // All-Day Count: total porsi hidangan yang sedang antre / dimasak
+        // All-Day Count: total porsi hidangan yang sudah dikonfirmasi & sedang antre / dimasak
         $allDayMap = [];
-        foreach ($orders->whereIn('order_status', ['pending', 'received', 'cooking']) as $ord) {
+        foreach ($orders->whereIn('order_status', ['received', 'cooking']) as $ord) {
             foreach ($ord->items as $item) {
                 $name = $item->menu?->name ?? 'Menu';
                 if (! isset($allDayMap[$name])) {
@@ -253,7 +253,7 @@ class KdsController extends Controller
             'qty' => $qty,
         ])->values()->all();
 
-        $waiting = collect($mapped)->whereIn('order_status', ['pending', 'received'])->count();
+        $waiting = collect($mapped)->where('order_status', 'received')->count();
         $cooking = collect($mapped)->where('order_status', 'cooking')->count();
         $ready = collect($mapped)->where('order_status', 'ready')->count();
 

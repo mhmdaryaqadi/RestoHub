@@ -116,8 +116,8 @@
                     @foreach ($activeTableOrders as $ord)
                         <a href="{{ route('customer.tracking', $ord) }}" data-rh-nav class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-orange-200 text-xs font-bold text-stone-800 hover:border-orange-400 transition active:scale-95">
                             <span class="tabular-nums">{{ $ord->order_number }}</span>
-                            <span class="text-[10px] px-1.5 py-0.5 rounded-full {{ $ord->payment_status === 'paid' ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-100 text-amber-800' }}">
-                                {{ $ord->payment_status === 'paid' ? 'Lunas' : 'Belum Bayar' }}
+                            <span class="text-[10px] px-1.5 py-0.5 rounded-full {{ $ord->order_status === 'pending' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-50 text-emerald-700' }}">
+                                {{ $ord->order_status === 'pending' ? 'Menunggu Kasir' : ($ord->payment_status === 'paid' ? 'Lunas' : 'Diproses') }}
                             </span>
                         </a>
                     @endforeach

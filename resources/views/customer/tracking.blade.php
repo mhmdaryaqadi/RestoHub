@@ -76,8 +76,66 @@
             </div>
         </template>
 
-        {{-- Smooth 4-Step Kitchen Progress Stepper --}}
-        <section class="bg-white rounded-3xl border border-stone-200 p-5 shadow-xs space-y-4">
+        {{-- Pending Cashier Confirmation Card (No Kitchen Progress Yet) --}}
+        <section
+            x-show="orderStatus === 'pending'"
+            x-transition:enter="transition rh-spring duration-200 rh-gpu"
+            x-transition:enter-start="opacity-0 translate-y-2"
+            x-transition:enter-end="opacity-100 translate-y-0"
+            class="bg-white rounded-3xl border border-amber-200 p-5 shadow-xs space-y-4"
+        >
+            <div class="flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-2xl bg-amber-50 border border-amber-200 text-amber-700 flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h3 class="text-sm font-extrabold text-stone-900">Menunggu Konfirmasi Kasir</h3>
+                        <p class="text-xs text-stone-500 mt-0.5">Pesanan belum dikirim ke dapur.</p>
+                    </div>
+                </div>
+                <span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold shrink-0">Menunggu</span>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-[#FAF9F6] border border-stone-200 flex items-center justify-between gap-3">
+                <div>
+                    <p class="text-[11px] font-semibold text-stone-500">Nomor Pesanan Anda</p>
+                    <p class="text-lg font-extrabold text-stone-900 tabular-nums mt-0.5">{{ $order->order_number }}</p>
+                </div>
+                <div class="text-right">
+                    <p class="text-[11px] font-semibold text-stone-500">Total Tagihan</p>
+                    <p class="text-base font-extrabold text-[#EA580C] tabular-nums mt-0.5">Rp {{ number_format($order->total_amount, 0, ',', '.') }}</p>
+                </div>
+            </div>
+
+            <p class="text-xs text-stone-600 leading-relaxed">
+                <span x-show="paymentMethod === 'cash'">Tunjukkan nomor pesanan di atas ke konter kasir untuk menyelesaikan pembayaran. </span>
+                <span x-show="paymentMethod === 'midtrans'">Selesaikan pembayaran QRIS di atas terlebih dahulu. </span>
+                Progres masak dapur akan otomatis muncul di halaman ini setelah kasir mengkonfirmasi pesanan Anda.
+            </p>
+        </section>
+
+        {{-- Cancelled Order Notice --}}
+        <section
+            x-show="orderStatus === 'cancelled'"
+            x-cloak
+            class="bg-white rounded-3xl border border-rose-200 p-5 shadow-xs space-y-2"
+        >
+            <h3 class="text-sm font-extrabold text-rose-700">Pesanan Dibatalkan</h3>
+            <p class="text-xs text-stone-600">Pesanan ini telah dibatalkan. Silakan buat pesanan baru dari buku menu jika diperlukan.</p>
+        </section>
+
+        {{-- Smooth 4-Step Kitchen Progress Stepper (Only After Cashier / Payment Confirmation) --}}
+        <section
+            x-show="isKitchenActive"
+            x-cloak
+            x-transition:enter="transition rh-spring duration-250 rh-gpu"
+            x-transition:enter-start="opacity-0 translate-y-2"
+            x-transition:enter-end="opacity-100 translate-y-0"
+            class="bg-white rounded-3xl border border-stone-200 p-5 shadow-xs space-y-4"
+        >
             <div class="flex items-center justify-between">
                 <h3 class="text-xs font-extrabold uppercase tracking-wider text-stone-500">Progres Dapur</h3>
                 <span class="text-[11px] font-bold text-[#EA580C] tabular-nums" x-text="'Tahap ' + stepLevel + ' / 4'"></span>
@@ -183,27 +241,45 @@ function trackingApp(config) {
             { level: 4, title: 'Selesai', desc: 'Pesanan telah diterima. Selamat menikmati!' },
         ],
 
+        get isKitchenActive() {
+            return ['received', 'cooking', 'ready', 'completed'].includes(this.orderStatus);
+        },
+
         get stepLevel() {
             if (this.orderStatus === 'completed') return 4;
             if (this.orderStatus === 'ready') return 3;
             if (this.orderStatus === 'cooking') return 2;
-            return 1;
+            if (this.orderStatus === 'received') return 1;
+            return 0;
         },
 
         get heroTitle() {
+            if (this.orderStatus === 'pending') {
+                return this.paymentMethod === 'cash'
+                    ? 'Menunggu Pembayaran di Kasir'
+                    : 'Menunggu Pembayaran QRIS';
+            }
+            if (this.orderStatus === 'cancelled') {
+                return 'Pesanan Dibatalkan';
+            }
             return {
-                1: 'Pesanan Masuk ke Antrean',
+                1: 'Diteruskan ke Dapur',
                 2: 'Dapur Sedang Memasak',
                 3: 'Pesanan Siap Disajikan!',
                 4: 'Selamat Menikmati Hidangan',
-            }[this.stepLevel];
+            }[this.stepLevel] || 'Pesanan Diproses';
         },
 
         get heroSubtitle() {
-            if (this.paymentMethod === 'cash' && this.paymentStatus === 'unpaid') {
-                return 'Silakan lakukan pembayaran di konter kasir sambil menunggu hidangan disiapkan.';
+            if (this.orderStatus === 'pending') {
+                return this.paymentMethod === 'cash'
+                    ? 'Silakan selesaikan pembayaran di konter kasir. Dapur akan mulai menyiapkan pesanan setelah kasir mengkonfirmasi.'
+                    : 'Selesaikan pembayaran QRIS terlebih dahulu agar pesanan otomatis masuk ke dapur.';
             }
-            return 'Status pesanan diperbarui secara berkala dari dapur.';
+            if (this.orderStatus === 'cancelled') {
+                return 'Pesanan ini telah dibatalkan oleh restoran.';
+            }
+            return 'Status pesanan diperbarui secara berkala langsung dari dapur.';
         },
 
         init() {
