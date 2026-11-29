@@ -19,7 +19,7 @@ class TableQrController extends Controller
      */
     public function show(Request $request, Table $table): View
     {
-        $orderUrl = $request->getSchemeAndHttpHost() . '/order?token=' . $table->qr_token;
+        $orderUrl = url('/order?token=' . $table->qr_token);
 
         $renderer = new ImageRenderer(
             new RendererStyle(260, 2),
