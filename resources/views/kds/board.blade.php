@@ -101,9 +101,9 @@
     </header>
 
     <!-- 3-Column Production Board -->
-    <main class="flex-1 p-4 lg:p-5 grid grid-cols-1 lg:grid-cols-3 gap-4 lg:gap-5 items-start">
+    <main class="flex-1 p-4 lg:p-5 grid grid-cols-1 lg:grid-cols-3 gap-4 lg:gap-5 items-stretch">
         <!-- COLUMN 1: ANTREAN MASUK -->
-        <section class="bg-zinc-900/70 border border-zinc-800 rounded-3xl p-3.5 space-y-3">
+        <section class="bg-zinc-900/70 border border-zinc-800 rounded-3xl p-3.5 space-y-3 lg:min-h-[calc(100vh-148px)] flex flex-col">
             <div class="flex items-center justify-between px-1">
                 <div class="flex items-center gap-2">
                     <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
@@ -164,10 +164,12 @@
                     <div class="flex items-center gap-2 pt-1">
                         <button
                             type="button"
+                            :disabled="bumpingId === order.id"
                             @click="bumpStatus(order.id, 'cooking')"
-                            class="flex-1 py-3 rounded-xl bg-orange-600 text-white text-xs font-extrabold tracking-wide hover:bg-orange-500 transition cursor-pointer"
-                        >MULAI MASAK</button>
-                        <a :href="order.print_url" target="_blank" class="px-3.5 py-3 rounded-xl bg-zinc-800 border border-zinc-700 text-zinc-300 text-xs font-bold hover:bg-zinc-700">
+                            class="flex-1 py-3 rounded-xl bg-orange-600 text-white text-xs font-extrabold tracking-wide hover:bg-orange-500 transition duration-150 active:scale-[0.98] disabled:opacity-50 cursor-pointer"
+                            x-text="bumpingId === order.id ? 'MEMPROSES...' : 'MULAI MASAK'"
+                        ></button>
+                        <a :href="order.print_url" target="_blank" class="px-3.5 py-3 rounded-xl bg-zinc-800 border border-zinc-700 text-zinc-300 text-xs font-bold hover:bg-zinc-700 transition active:scale-95">
                             Cetak
                         </a>
                     </div>
@@ -176,7 +178,7 @@
         </section>
 
         <!-- COLUMN 2: SEDANG DIMASAK -->
-        <section class="bg-zinc-900/70 border border-zinc-800 rounded-3xl p-3.5 space-y-3">
+        <section class="bg-zinc-900/70 border border-zinc-800 rounded-3xl p-3.5 space-y-3 lg:min-h-[calc(100vh-148px)] flex flex-col">
             <div class="flex items-center justify-between px-1">
                 <div class="flex items-center gap-2">
                     <span class="w-2.5 h-2.5 rounded-full bg-orange-500"></span>
@@ -230,10 +232,12 @@
                     <div class="flex items-center gap-2 pt-1">
                         <button
                             type="button"
+                            :disabled="bumpingId === order.id"
                             @click="bumpStatus(order.id, 'ready')"
-                            class="flex-1 py-3 rounded-xl bg-emerald-600 text-white text-xs font-extrabold tracking-wide hover:bg-emerald-500 transition cursor-pointer"
-                        >SIAP SAJI</button>
-                        <a :href="order.print_url" target="_blank" class="px-3.5 py-3 rounded-xl bg-zinc-800 border border-zinc-700 text-zinc-300 text-xs font-bold hover:bg-zinc-700">
+                            class="flex-1 py-3 rounded-xl bg-emerald-600 text-white text-xs font-extrabold tracking-wide hover:bg-emerald-500 transition duration-150 active:scale-[0.98] disabled:opacity-50 cursor-pointer"
+                            x-text="bumpingId === order.id ? 'MEMPROSES...' : 'SIAP SAJI'"
+                        ></button>
+                        <a :href="order.print_url" target="_blank" class="px-3.5 py-3 rounded-xl bg-zinc-800 border border-zinc-700 text-zinc-300 text-xs font-bold hover:bg-zinc-700 transition active:scale-95">
                             Cetak
                         </a>
                     </div>
@@ -242,7 +246,7 @@
         </section>
 
         <!-- COLUMN 3: SIAP SAJI / PANGGIL PRAMUSAJI -->
-        <section class="bg-zinc-900/70 border border-zinc-800 rounded-3xl p-3.5 space-y-3">
+        <section class="bg-zinc-900/70 border border-zinc-800 rounded-3xl p-3.5 space-y-3 lg:min-h-[calc(100vh-148px)] flex flex-col">
             <div class="flex items-center justify-between px-1">
                 <div class="flex items-center gap-2">
                     <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
@@ -283,9 +287,11 @@
 
                     <button
                         type="button"
+                        :disabled="bumpingId === order.id"
                         @click="bumpStatus(order.id, 'completed')"
-                        class="w-full py-3 rounded-xl bg-zinc-100 text-zinc-950 text-xs font-extrabold tracking-wide hover:bg-white transition cursor-pointer"
-                    >SELESAI DIANTAR</button>
+                        class="w-full py-3 rounded-xl bg-zinc-100 text-zinc-950 text-xs font-extrabold tracking-wide hover:bg-white transition duration-150 active:scale-[0.98] disabled:opacity-50 cursor-pointer"
+                        x-text="bumpingId === order.id ? 'MENYELESAIKAN...' : 'SELESAI DIANTAR'"
+                    ></button>
                 </article>
             </template>
         </section>
@@ -301,6 +307,7 @@ function kdsBoardApp() {
         allDayItems: initial.all_day_items || [],
         stats: initial.stats || {},
         soundEnabled: true,
+        bumpingId: null,
         lastWaitingCount: (initial.stats?.waiting || 0),
 
         init() {
@@ -362,6 +369,8 @@ function kdsBoardApp() {
         },
 
         async bumpStatus(orderId, action) {
+            if (this.bumpingId === orderId) return;
+            this.bumpingId = orderId;
             try {
                 const res = await fetch('/kds/orders/' + orderId + '/status', {
                     method: 'PATCH',
@@ -375,7 +384,10 @@ function kdsBoardApp() {
                 if (res.ok) {
                     await this.fetchOrders();
                 }
-            } catch (e) {}
+            } catch (e) {
+            } finally {
+                this.bumpingId = null;
+            }
         },
 
         slaBadgeClass(level) {

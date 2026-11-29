@@ -34,23 +34,23 @@
             </div>
 
             <!-- Live Stats Strip -->
-            <div class="hidden md:flex items-center gap-2">
-                <div class="px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-200 text-xs">
-                    <span class="text-slate-500">Omzet Hari Ini</span>
+            <div class="hidden xl:flex items-center gap-2">
+                <div class="px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-200 text-xs whitespace-nowrap">
+                    <span class="text-slate-500">Omzet</span>
                     <span class="ml-1.5 font-bold text-slate-900 tabular-nums" x-text="formatRp(stats.today_revenue)"></span>
                 </div>
-                <div class="px-3 py-1.5 rounded-xl border text-xs"
+                <div class="px-3 py-1.5 rounded-xl border text-xs whitespace-nowrap transition-colors duration-200"
                      :class="stats.unpaid_count > 0 ? 'bg-amber-50 border-amber-200 text-amber-800' : 'bg-slate-100 border-slate-200 text-slate-600'">
-                    <span>Tagihan Masuk</span>
+                    <span>Tagihan</span>
                     <span class="ml-1.5 font-extrabold tabular-nums" x-text="stats.unpaid_count"></span>
                 </div>
-                <div class="px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-200 text-xs">
-                    <span class="text-slate-500">Meja Terisi</span>
+                <div class="px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-200 text-xs whitespace-nowrap">
+                    <span class="text-slate-500">Meja</span>
                     <span class="ml-1.5 font-bold text-slate-900 tabular-nums" x-text="stats.occupied_tables + '/' + stats.total_tables"></span>
                 </div>
-                <div class="px-3 py-1.5 rounded-xl border text-xs"
+                <div class="px-3 py-1.5 rounded-xl border text-xs whitespace-nowrap transition-colors duration-200"
                      :class="stats.ready_count > 0 ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-slate-100 border-slate-200 text-slate-600'">
-                    <span>Siap Antar (Dapur)</span>
+                    <span>Siap Antar</span>
                     <span class="ml-1.5 font-extrabold tabular-nums" x-text="stats.ready_count"></span>
                 </div>
             </div>
@@ -145,49 +145,64 @@
             </div>
 
             <!-- TAB 1: MENU GRID -->
-            <div x-show="mainTab === 'menu'">
+            <div
+                x-show="mainTab === 'menu'"
+                x-transition:enter="transition rh-spring duration-200 rh-gpu"
+                x-transition:enter-start="opacity-0 translate-y-1.5"
+                x-transition:enter-end="opacity-100 translate-y-0"
+            >
                 <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-3 mb-2">
                     <button
                         @click="selectedCategory = 'all'"
-                        class="px-3.5 py-1.5 rounded-full text-xs font-semibold shrink-0 transition cursor-pointer"
+                        class="px-3.5 py-1.5 rounded-full text-xs font-semibold shrink-0 transition duration-150 active:scale-95 cursor-pointer"
                         :class="selectedCategory === 'all' ? 'bg-slate-900 text-white' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-100'"
                     >Semua Menu</button>
                     @foreach ($categories as $cat)
                         <button
                             @click="selectedCategory = {{ $cat->id }}"
-                            class="px-3.5 py-1.5 rounded-full text-xs font-semibold shrink-0 transition cursor-pointer"
+                            class="px-3.5 py-1.5 rounded-full text-xs font-semibold shrink-0 transition duration-150 active:scale-95 cursor-pointer"
                             :class="selectedCategory === {{ $cat->id }} ? 'bg-slate-900 text-white' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-100'"
                         >{{ $cat->name }}</button>
                     @endforeach
                 </div>
 
-                <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3">
+                <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3 items-stretch">
                     <template x-for="menu in filteredMenus" :key="menu.id">
                         <button
                             type="button"
                             @click="handleMenuClick(menu)"
                             :disabled="!menu.is_available"
-                            class="group text-left bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs hover:border-orange-400 hover:shadow-md transition flex flex-col disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                            class="h-full group text-left bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs hover:border-orange-400 hover:shadow-md transition duration-150 active:scale-[0.98] rh-gpu flex flex-col disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                         >
-                            <div class="relative h-28 w-full bg-slate-100 overflow-hidden">
+                            <div x-data="{ loaded: false }" class="relative h-28 w-full rh-skeleton overflow-hidden shrink-0">
                                 <template x-if="menu.image_url">
-                                    <img :src="menu.image_url" :alt="menu.name" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                                    <img
+                                        :src="menu.image_url"
+                                        :alt="menu.name"
+                                        loading="lazy"
+                                        decoding="async"
+                                        x-init="if ($el.complete && $el.naturalWidth > 0) loaded = true"
+                                        x-on:load="loaded = true"
+                                        x-on:error="loaded = true"
+                                        :class="loaded ? 'opacity-100' : 'opacity-0'"
+                                        class="w-full h-full object-cover group-hover:scale-105 transition duration-300 rh-gpu"
+                                    >
                                 </template>
                                 <template x-if="!menu.image_url">
-                                    <div class="w-full h-full flex items-center justify-center text-slate-300 text-xs font-semibold">Tanpa Foto</div>
+                                    <div class="w-full h-full flex items-center justify-center text-slate-300 text-xs font-semibold bg-slate-100">Tanpa Foto</div>
                                 </template>
                                 <template x-if="menu.badge">
-                                    <span class="absolute top-2 left-2 px-2 py-0.5 rounded-full text-[10px] font-bold shadow-xs"
+                                    <span class="absolute top-2 left-2 px-2 py-0.5 rounded-full text-[10px] font-bold shadow-xs z-10"
                                           :class="menu.is_available ? 'bg-white/95 text-orange-700' : 'bg-slate-900 text-white'"
                                           x-text="menu.badge"></span>
                                 </template>
                             </div>
-                            <div class="p-3 flex-1 flex flex-col justify-between">
+                            <div class="p-3 flex-1 w-full flex flex-col justify-between">
                                 <div>
                                     <p class="text-[11px] font-medium text-slate-400" x-text="menu.category_name"></p>
-                                    <h3 class="text-xs sm:text-sm font-bold text-slate-900 leading-snug line-clamp-2 mt-0.5" x-text="menu.name"></h3>
+                                    <h3 class="text-xs sm:text-sm font-bold text-slate-900 leading-snug line-clamp-2 min-h-[36px] mt-0.5" x-text="menu.name"></h3>
                                 </div>
-                                <div class="mt-2.5 flex items-center justify-between">
+                                <div class="mt-auto pt-2 flex items-center justify-between gap-1">
                                     <span class="text-xs sm:text-sm font-extrabold text-[#EA580C] tabular-nums" x-text="formatRp(menu.base_price)"></span>
                                     <span x-show="menu.modifier_groups.length > 0 && menu.is_available" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 font-semibold">Varian</span>
                                 </div>
@@ -198,7 +213,14 @@
             </div>
 
             <!-- TAB 2: FLOOR TABLE MAP -->
-            <div x-show="mainTab === 'tables'" x-cloak class="space-y-6">
+            <div
+                x-show="mainTab === 'tables'"
+                x-cloak
+                x-transition:enter="transition rh-spring duration-200 rh-gpu"
+                x-transition:enter-start="opacity-0 translate-y-1.5"
+                x-transition:enter-end="opacity-100 translate-y-0"
+                class="space-y-6"
+            >
                 <template x-for="floorName in uniqueFloors" :key="floorName">
                     <div>
                         <div class="flex items-center justify-between mb-3">
@@ -241,7 +263,14 @@
             </div>
 
             <!-- TAB 3: RECENT ORDER HISTORY -->
-            <div x-show="mainTab === 'history'" x-cloak class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+            <div
+                x-show="mainTab === 'history'"
+                x-cloak
+                x-transition:enter="transition rh-spring duration-200 rh-gpu"
+                x-transition:enter-start="opacity-0 translate-y-1.5"
+                x-transition:enter-end="opacity-100 translate-y-0"
+                class="bg-white rounded-2xl border border-slate-200 overflow-hidden"
+            >
                 <div class="overflow-x-auto">
                     <table class="w-full text-left text-xs">
                         <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 font-semibold">
@@ -316,7 +345,13 @@
             </div>
 
             <!-- SIDEBAR TAB A: CART & CHECKOUT -->
-            <div x-show="sidebarTab === 'cart'" class="flex-1 flex flex-col min-h-0">
+            <div
+                x-show="sidebarTab === 'cart'"
+                x-transition:enter="transition rh-spring duration-200 rh-gpu"
+                x-transition:enter-start="opacity-0 translate-y-1"
+                x-transition:enter-end="opacity-100 translate-y-0"
+                class="flex-1 flex flex-col min-h-0"
+            >
                 <div class="p-4 border-b border-slate-100 space-y-3">
                     <div class="grid grid-cols-2 gap-2">
                         <button
@@ -441,7 +476,14 @@
             </div>
 
             <!-- SIDEBAR TAB B: INCOMING UNPAID BILLS -->
-            <div x-show="sidebarTab === 'bills'" x-cloak class="flex-1 overflow-y-auto p-4 space-y-3 rh-scroll">
+            <div
+                x-show="sidebarTab === 'bills'"
+                x-cloak
+                x-transition:enter="transition rh-spring duration-200 rh-gpu"
+                x-transition:enter-start="opacity-0 translate-y-1"
+                x-transition:enter-end="opacity-100 translate-y-0"
+                class="flex-1 overflow-y-auto p-4 space-y-3 rh-scroll"
+            >
                 <template x-if="unpaidBills.length === 0">
                     <div class="py-12 text-center">
                         <p class="text-xs font-semibold text-slate-400">Tidak ada tagihan menunggu pembayaran</p>
@@ -491,8 +533,28 @@
     </div>
 
     <!-- Modal 1: Modifier Picker for POS -->
-    <div x-show="modifierModalOpen" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
-        <div @click.outside="modifierModalOpen = false" class="bg-white rounded-3xl w-full max-w-md shadow-2xl overflow-hidden flex flex-col max-h-[88vh]">
+    <div
+        x-show="modifierModalOpen"
+        x-cloak
+        x-transition:enter="transition ease-out duration-200 rh-gpu"
+        x-transition:enter-start="opacity-0"
+        x-transition:enter-end="opacity-100"
+        x-transition:leave="transition ease-in duration-150 rh-gpu"
+        x-transition:leave-start="opacity-100"
+        x-transition:leave-end="opacity-0"
+        class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-[2px] p-4"
+    >
+        <div
+            x-show="modifierModalOpen"
+            @click.outside="modifierModalOpen = false"
+            x-transition:enter="transition rh-spring duration-250 rh-gpu"
+            x-transition:enter-start="opacity-0 scale-95 translate-y-3"
+            x-transition:enter-end="opacity-100 scale-100 translate-y-0"
+            x-transition:leave="transition ease-in duration-150 rh-gpu"
+            x-transition:leave-start="opacity-100 scale-100 translate-y-0"
+            x-transition:leave-end="opacity-0 scale-95 translate-y-2"
+            class="bg-white rounded-3xl w-full max-w-md shadow-2xl overflow-hidden flex flex-col max-h-[88vh]"
+        >
             <div class="p-4 border-b border-slate-100 flex items-start justify-between gap-3">
                 <div>
                     <h3 class="text-base font-extrabold text-slate-900" x-text="activeMenu?.name"></h3>
@@ -549,8 +611,28 @@
     </div>
 
     <!-- Modal 2: Table Management Drawer -->
-    <div x-show="tableDrawerOpen" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
-        <div @click.outside="tableDrawerOpen = false" class="bg-white rounded-3xl w-full max-w-lg shadow-2xl overflow-hidden flex flex-col max-h-[88vh]">
+    <div
+        x-show="tableDrawerOpen"
+        x-cloak
+        x-transition:enter="transition ease-out duration-200 rh-gpu"
+        x-transition:enter-start="opacity-0"
+        x-transition:enter-end="opacity-100"
+        x-transition:leave="transition ease-in duration-150 rh-gpu"
+        x-transition:leave-start="opacity-100"
+        x-transition:leave-end="opacity-0"
+        class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-[2px] p-4"
+    >
+        <div
+            x-show="tableDrawerOpen"
+            @click.outside="tableDrawerOpen = false"
+            x-transition:enter="transition rh-spring duration-250 rh-gpu"
+            x-transition:enter-start="opacity-0 scale-95 translate-y-3"
+            x-transition:enter-end="opacity-100 scale-100 translate-y-0"
+            x-transition:leave="transition ease-in duration-150 rh-gpu"
+            x-transition:leave-start="opacity-100 scale-100 translate-y-0"
+            x-transition:leave-end="opacity-0 scale-95 translate-y-2"
+            class="bg-white rounded-3xl w-full max-w-lg shadow-2xl overflow-hidden flex flex-col max-h-[88vh]"
+        >
             <div class="p-4 border-b border-slate-100 flex items-center justify-between">
                 <div>
                     <h3 class="text-base font-extrabold text-slate-900" x-text="'Meja ' + (activeTable?.table_number || '')"></h3>

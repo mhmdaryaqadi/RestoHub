@@ -15,21 +15,21 @@
     class="flex-1 flex flex-col"
 >
     {{-- Appetite-First Warm Header & Table Identity --}}
-    <header class="bg-white border-b border-stone-200/80 px-4 pt-4 pb-3 sticky top-0 z-20">
+    <header class="bg-white/95 backdrop-blur-md border-b border-stone-200/80 px-4 pt-4 pb-3 sticky top-0 z-20">
         <div class="flex items-center justify-between gap-3">
-            <div class="flex items-center gap-2.5">
-                <div class="w-9 h-9 rounded-xl bg-[#EA580C] text-white flex items-center justify-center shadow-xs">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-9 h-9 rounded-xl bg-[#EA580C] text-white flex items-center justify-center shadow-xs shrink-0">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 0 0 6 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0 1 6 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 0 1 6-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0 0 18 18a8.967 8.967 0 0 0-6 2.292m0-14.25v14.25"/>
                     </svg>
                 </div>
-                <div>
+                <div class="min-w-0">
                     <h1 class="text-base font-extrabold text-stone-900 tracking-tight leading-none">RestoHub</h1>
-                    <p class="text-[11px] font-medium text-stone-500 mt-1">{{ $table->floor }} • Kapasitas {{ $table->capacity }} org</p>
+                    <p class="text-[11px] font-medium text-stone-500 mt-1 truncate">{{ $table->floor }} • Kapasitas {{ $table->capacity }} org</p>
                 </div>
             </div>
 
-            <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-orange-50 border border-orange-200 text-xs font-extrabold text-orange-800">
+            <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-orange-50 border border-orange-200 text-xs font-extrabold text-orange-800 shrink-0 tabular-nums">
                 <span class="w-2 h-2 rounded-full bg-[#EA580C]"></span>
                 Meja {{ $table->table_number }}
             </div>
@@ -38,29 +38,29 @@
         {{-- Search & Category Pills --}}
         <div class="mt-3 space-y-2.5">
             <div class="relative">
-                <svg class="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <svg class="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z"/>
                 </svg>
                 <input
                     type="text"
                     x-model.trim="searchQuery"
                     placeholder="Cari mie, nasi goreng, atau minuman..."
-                    class="w-full pl-10 pr-4 py-2 rounded-2xl bg-stone-100 border border-stone-200/80 text-xs font-medium text-stone-900 placeholder-stone-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-400 transition"
+                    class="w-full pl-10 pr-4 py-2 rounded-2xl bg-stone-100 border border-stone-200/80 text-xs font-medium text-stone-900 placeholder-stone-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-400 transition duration-150"
                 >
             </div>
 
             <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
                 <button
                     type="button"
-                    @click="activeCategory = 'all'"
-                    class="px-3.5 py-1.5 rounded-full text-xs font-bold shrink-0 transition cursor-pointer"
+                    @click="selectCategory('all')"
+                    class="px-3.5 py-1.5 rounded-full text-xs font-bold shrink-0 transition duration-150 active:scale-95 cursor-pointer"
                     :class="activeCategory === 'all' ? 'bg-[#EA580C] text-white shadow-xs' : 'bg-stone-100 text-stone-600 hover:bg-stone-200'"
                 >Semua</button>
                 @foreach ($categories as $category)
                     <button
                         type="button"
-                        @click="activeCategory = {{ $category->id }}"
-                        class="px-3.5 py-1.5 rounded-full text-xs font-bold shrink-0 transition cursor-pointer"
+                        @click="selectCategory({{ $category->id }})"
+                        class="px-3.5 py-1.5 rounded-full text-xs font-bold shrink-0 transition duration-150 active:scale-95 cursor-pointer"
                         :class="activeCategory === {{ $category->id }} ? 'bg-[#EA580C] text-white shadow-xs' : 'bg-stone-100 text-stone-600 hover:bg-stone-200'"
                     >{{ $category->name }}</button>
                 @endforeach
@@ -73,16 +73,26 @@
         <section class="bg-stone-900 text-white rounded-3xl p-4 shadow-md flex items-center justify-between gap-3">
             <div class="min-w-0">
                 <p class="text-[11px] font-semibold text-orange-300">Selamat datang di Meja {{ $table->table_number }}</p>
-                <p class="text-sm font-bold truncate mt-0.5" x-text="'Pemesan: ' + customerName"></p>
+                <p class="text-sm font-bold truncate mt-0.5" x-text="'Pemesan: ' + customerName">Pemesan: Tamu Meja {{ $table->table_number }}</p>
             </div>
             <button
                 type="button"
                 @click="editingGuest = !editingGuest"
-                class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold text-white shrink-0 transition cursor-pointer"
+                class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold text-white shrink-0 transition duration-150 active:scale-95 cursor-pointer"
             >Ubah Nama</button>
         </section>
 
-        <div x-show="editingGuest" x-cloak x-transition class="bg-white rounded-2xl border border-stone-200 p-3 flex items-center gap-2 shadow-xs">
+        <div
+            x-show="editingGuest"
+            x-cloak
+            x-transition:enter="transition rh-spring duration-200 rh-gpu"
+            x-transition:enter-start="opacity-0 -translate-y-2"
+            x-transition:enter-end="opacity-100 translate-y-0"
+            x-transition:leave="transition ease-in duration-150"
+            x-transition:leave-start="opacity-100 translate-y-0"
+            x-transition:leave-end="opacity-0 -translate-y-1"
+            class="bg-white rounded-2xl border border-stone-200 p-3 flex items-center gap-2 shadow-xs"
+        >
             <input
                 type="text"
                 x-model="customerNameInput"
@@ -90,12 +100,12 @@
                 placeholder="Nama Anda (mis. Budi)"
                 class="flex-1 rounded-xl border border-stone-200 px-3 py-2 text-xs font-medium focus:outline-none focus:border-orange-500"
             >
-            <button type="button" @click="saveGuestName()" class="px-4 py-2 rounded-xl bg-[#EA580C] text-white text-xs font-bold cursor-pointer">
+            <button type="button" @click="saveGuestName()" class="px-4 py-2 rounded-xl bg-[#EA580C] text-white text-xs font-bold transition active:scale-95 cursor-pointer">
                 Simpan
             </button>
         </div>
 
-        {{-- Active Table Orders Banner (if customer already ordered in this table session) --}}
+        {{-- Active Table Orders Banner --}}
         @if ($activeTableOrders->isNotEmpty())
             <div class="bg-orange-50 border border-orange-200 rounded-2xl p-3.5 space-y-2">
                 <div class="flex items-center justify-between">
@@ -104,7 +114,7 @@
                 </div>
                 <div class="flex flex-wrap gap-2">
                     @foreach ($activeTableOrders as $ord)
-                        <a href="{{ route('customer.tracking', $ord) }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-orange-200 text-xs font-bold text-stone-800 hover:border-orange-400 transition">
+                        <a href="{{ route('customer.tracking', $ord) }}" data-rh-nav class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-orange-200 text-xs font-bold text-stone-800 hover:border-orange-400 transition active:scale-95">
                             <span class="tabular-nums">{{ $ord->order_number }}</span>
                             <span class="text-[10px] px-1.5 py-0.5 rounded-full {{ $ord->payment_status === 'paid' ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-100 text-amber-800' }}">
                                 {{ $ord->payment_status === 'paid' ? 'Lunas' : 'Belum Bayar' }}
@@ -115,53 +125,93 @@
             </div>
         @endif
 
-        {{-- Responsive Menu Grid (1-col Mobile / 2-col Tablet) --}}
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+        {{-- Initial Pre-Hydration Symmetrical Skeleton Grid (Zero Flash Before JS Mounts) --}}
+        <div x-show="!hydrated" class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+            @for ($i = 0; $i < 4; $i++)
+                <div class="bg-white rounded-3xl border border-stone-200/80 p-3 flex gap-3.5">
+                    <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl rh-skeleton shrink-0"></div>
+                    <div class="flex-1 flex flex-col justify-between py-1">
+                        <div class="space-y-2">
+                            <div class="w-3/4 h-4 rounded-lg rh-skeleton"></div>
+                            <div class="w-full h-3 rounded-lg rh-skeleton"></div>
+                            <div class="w-2/3 h-3 rounded-lg rh-skeleton"></div>
+                        </div>
+                        <div class="flex items-center justify-between pt-2">
+                            <div class="w-20 h-4 rounded-lg rh-skeleton"></div>
+                            <div class="w-20 h-8 rounded-xl rh-skeleton"></div>
+                        </div>
+                    </div>
+                </div>
+            @endfor
+        </div>
+
+        {{-- Symmetrical Responsive Menu Grid --}}
+        <div
+            x-show="hydrated"
+            x-cloak
+            x-transition:enter="transition rh-spring duration-200 rh-gpu"
+            x-transition:enter-start="opacity-0 translate-y-1.5"
+            x-transition:enter-end="opacity-100 translate-y-0"
+            class="grid grid-cols-1 md:grid-cols-2 gap-3.5 items-stretch"
+        >
             <template x-for="menu in filteredMenus" :key="menu.id">
                 <article
-                    class="bg-white rounded-3xl border border-stone-200/80 p-3 shadow-xs flex gap-3.5 transition"
-                    :class="menu.is_available ? 'hover:border-orange-300' : 'opacity-65'"
+                    class="h-full bg-white rounded-3xl border border-stone-200/80 p-3 shadow-xs flex gap-3.5 transition duration-200 rh-gpu"
+                    :class="menu.is_available ? 'hover:border-orange-300 hover:shadow-md' : 'opacity-65'"
                 >
-                    {{-- Photo Thumbnail --}}
-                    <div class="relative w-24 h-24 sm:w-28 sm:h-28 rounded-2xl overflow-hidden bg-stone-100 shrink-0">
+                    {{-- Photo Thumbnail with Real Load-Aware Shimmer Skeleton --}}
+                    <div
+                        x-data="{ imgLoaded: false }"
+                        class="relative w-24 h-24 sm:w-28 sm:h-28 rounded-2xl overflow-hidden shrink-0 rh-skeleton"
+                    >
                         <template x-if="menu.image_url">
-                            <img :src="menu.image_url" :alt="menu.name" class="w-full h-full object-cover">
+                            <img
+                                :src="menu.image_url"
+                                :alt="menu.name"
+                                loading="lazy"
+                                decoding="async"
+                                x-init="if ($el.complete && $el.naturalWidth > 0) imgLoaded = true"
+                                x-on:load="imgLoaded = true"
+                                x-on:error="imgLoaded = true"
+                                :class="imgLoaded ? 'opacity-100 scale-100' : 'opacity-0 scale-[1.02]'"
+                                class="w-full h-full object-cover transition duration-300 rh-spring rh-gpu"
+                            >
                         </template>
                         <template x-if="!menu.image_url">
-                            <div class="w-full h-full flex items-center justify-center text-stone-400 text-[11px] font-semibold">Menu</div>
+                            <div class="w-full h-full flex items-center justify-center text-stone-400 text-[11px] font-semibold bg-stone-100">Menu</div>
                         </template>
                         <template x-if="menu.badge">
                             <span
-                                class="absolute top-1.5 left-1.5 px-2 py-0.5 rounded-full text-[10px] font-extrabold shadow-xs"
+                                class="absolute top-1.5 left-1.5 px-2 py-0.5 rounded-full text-[10px] font-extrabold shadow-xs z-10"
                                 :class="badgeClass(menu)"
                                 x-text="menu.badge"
                             ></span>
                         </template>
                     </div>
 
-                    {{-- Dish Details --}}
+                    {{-- Uniform-Height Dish Details --}}
                     <div class="flex-1 min-w-0 flex flex-col justify-between py-0.5">
                         <div>
-                            <h2 class="text-sm font-extrabold text-stone-900 leading-snug" x-text="menu.name"></h2>
-                            <p class="text-[11px] text-stone-500 mt-1 line-clamp-2 leading-relaxed" x-text="menu.description"></p>
+                            <h2 class="text-sm font-extrabold text-stone-900 leading-snug line-clamp-1" x-text="menu.name"></h2>
+                            <p class="text-[11px] text-stone-500 mt-1 line-clamp-2 leading-relaxed min-h-[36px]" x-text="menu.description"></p>
                         </div>
 
-                        <div class="mt-2.5 flex items-center justify-between gap-2">
-                            <span class="text-sm font-extrabold text-[#EA580C] tabular-nums" x-text="formatRupiah(menu.base_price)"></span>
+                        <div class="mt-auto pt-2 flex items-center justify-between gap-2">
+                            <span class="text-sm font-extrabold text-[#EA580C] tabular-nums whitespace-nowrap" x-text="formatRupiah(menu.base_price)"></span>
 
                             <template x-if="!menu.is_available">
-                                <span class="px-2.5 py-1 rounded-xl bg-stone-100 text-stone-500 text-[11px] font-bold">Habis</span>
+                                <span class="px-3 py-1.5 rounded-xl bg-stone-100 text-stone-500 text-[11px] font-bold">Habis</span>
                             </template>
 
                             <template x-if="menu.is_available">
-                                <div class="flex items-center gap-1.5">
+                                <div class="flex items-center gap-1.5 shrink-0">
                                     <template x-if="menuQtyInCart(menu.id) > 0">
-                                        <span class="px-2 py-1 rounded-xl bg-orange-50 text-orange-800 text-[11px] font-extrabold tabular-nums" x-text="menuQtyInCart(menu.id) + 'x'"></span>
+                                        <span class="px-2 py-1 rounded-xl bg-orange-50 border border-orange-200 text-orange-800 text-[11px] font-extrabold tabular-nums" x-text="menuQtyInCart(menu.id) + 'x'"></span>
                                     </template>
                                     <button
                                         type="button"
                                         @click="openMenuSheet(menu)"
-                                        class="px-3.5 py-1.5 rounded-xl bg-[#EA580C] hover:bg-orange-700 text-white text-xs font-bold transition cursor-pointer shadow-xs"
+                                        class="px-3.5 py-1.5 rounded-xl bg-[#EA580C] hover:bg-orange-700 text-white text-xs font-bold transition duration-150 active:scale-95 cursor-pointer shadow-xs whitespace-nowrap"
                                         x-text="menuQtyInCart(menu.id) > 0 ? '+ Lagi' : '+ Pesan'"
                                     ></button>
                                 </div>
@@ -178,12 +228,23 @@
         </div>
     </div>
 
-    {{-- Floating Cart Bar --}}
-    <div x-show="totalQty > 0" x-cloak x-transition class="fixed bottom-16 left-0 right-0 z-30 px-4 pointer-events-none">
+    {{-- Smooth 60fps Floating Cart Bar --}}
+    <div
+        x-show="totalQty > 0"
+        x-cloak
+        x-transition:enter="transition rh-spring duration-250 rh-gpu"
+        x-transition:enter-start="opacity-0 translate-y-6"
+        x-transition:enter-end="opacity-100 translate-y-0"
+        x-transition:leave="transition ease-in duration-150 rh-gpu"
+        x-transition:leave-start="opacity-100 translate-y-0"
+        x-transition:leave-end="opacity-0 translate-y-4"
+        class="fixed bottom-20 left-0 right-0 z-25 px-4 pointer-events-none"
+    >
         <div class="max-w-md md:max-w-3xl mx-auto pointer-events-auto">
             <a
                 :href="checkoutUrl"
-                class="flex items-center justify-between bg-stone-900 hover:bg-stone-800 text-white rounded-2xl px-4 py-3.5 shadow-xl shadow-stone-900/25 transition"
+                data-rh-nav
+                class="flex items-center justify-between bg-stone-900 hover:bg-stone-800 text-white rounded-2xl px-4 py-3.5 shadow-xl shadow-stone-900/25 transition duration-150 active:scale-[0.98]"
             >
                 <div class="flex items-center gap-3">
                     <span class="w-8 h-8 rounded-xl bg-[#EA580C] text-white text-xs font-extrabold flex items-center justify-center tabular-nums" x-text="totalQty"></span>
@@ -202,18 +263,37 @@
         </div>
     </div>
 
-    {{-- Bottom Sheet Customization Modal --}}
-    <div x-show="sheetOpen" x-cloak class="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-stone-950/60 backdrop-blur-[2px]">
-        <div @click.outside="sheetOpen = false" class="bg-white w-full max-w-md sm:rounded-3xl rounded-t-3xl overflow-hidden shadow-2xl flex flex-col max-h-[90vh]">
-            {{-- Sheet Dish Preview --}}
-            <div class="relative h-44 bg-stone-100 shrink-0">
+    {{-- 60fps Bottom Sheet Customization Modal --}}
+    <div
+        x-show="sheetOpen"
+        x-cloak
+        x-transition:enter="transition ease-out duration-200 rh-gpu"
+        x-transition:enter-start="opacity-0"
+        x-transition:enter-end="opacity-100"
+        x-transition:leave="transition ease-in duration-150 rh-gpu"
+        x-transition:leave-start="opacity-100"
+        x-transition:leave-end="opacity-0"
+        class="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-stone-950/60 backdrop-blur-[2px]"
+    >
+        <div
+            x-show="sheetOpen"
+            @click.outside="sheetOpen = false"
+            x-transition:enter="transition rh-spring duration-300 rh-gpu"
+            x-transition:enter-start="opacity-0 translate-y-10 sm:translate-y-4 sm:scale-95"
+            x-transition:enter-end="opacity-100 translate-y-0 sm:scale-100"
+            x-transition:leave="transition ease-in duration-150 rh-gpu"
+            x-transition:leave-start="opacity-100 translate-y-0 sm:scale-100"
+            x-transition:leave-end="opacity-0 translate-y-8 sm:translate-y-3 sm:scale-95"
+            class="bg-white w-full max-w-md sm:rounded-3xl rounded-t-3xl overflow-hidden shadow-2xl flex flex-col max-h-[90vh]"
+        >
+            <div class="relative h-44 bg-stone-100 shrink-0 rh-skeleton">
                 <template x-if="selectedMenu?.image_url">
                     <img :src="selectedMenu.image_url" :alt="selectedMenu.name" class="w-full h-full object-cover">
                 </template>
                 <button
                     type="button"
                     @click="sheetOpen = false"
-                    class="absolute top-3 right-3 w-8 h-8 rounded-full bg-white/90 text-stone-800 font-bold text-xs flex items-center justify-center shadow cursor-pointer"
+                    class="absolute top-3 right-3 w-8 h-8 rounded-full bg-white/95 text-stone-800 font-bold text-xs flex items-center justify-center shadow transition active:scale-90 cursor-pointer"
                 >X</button>
             </div>
 
@@ -239,7 +319,7 @@
                                 <button
                                     type="button"
                                     @click="toggleOption(group, opt)"
-                                    class="w-full px-3.5 py-2.5 rounded-2xl border text-left text-xs flex items-center justify-between transition cursor-pointer"
+                                    class="w-full px-3.5 py-2.5 rounded-2xl border text-left text-xs flex items-center justify-between transition duration-150 active:scale-[0.98] cursor-pointer"
                                     :class="isOptionSelected(opt.id) ? 'border-[#EA580C] bg-orange-50 text-orange-950 font-bold' : 'border-stone-200 text-stone-700 hover:bg-stone-50'"
                                 >
                                     <span x-text="opt.name"></span>
@@ -264,14 +344,14 @@
 
             <div class="p-4 border-t border-stone-100 bg-[#FAF9F6] flex items-center gap-3">
                 <div class="inline-flex items-center gap-2 bg-white border border-stone-200 rounded-2xl p-1">
-                    <button type="button" @click="sheetQty = Math.max(1, sheetQty - 1)" class="w-9 h-9 rounded-xl hover:bg-stone-100 font-bold text-sm cursor-pointer">-</button>
+                    <button type="button" @click="sheetQty = Math.max(1, sheetQty - 1)" class="w-9 h-9 rounded-xl hover:bg-stone-100 font-bold text-sm transition active:scale-90 cursor-pointer">-</button>
                     <span class="w-6 text-center text-sm font-extrabold tabular-nums" x-text="sheetQty"></span>
-                    <button type="button" @click="sheetQty++" class="w-9 h-9 rounded-xl hover:bg-stone-100 font-bold text-sm cursor-pointer">+</button>
+                    <button type="button" @click="sheetQty++" class="w-9 h-9 rounded-xl hover:bg-stone-100 font-bold text-sm transition active:scale-90 cursor-pointer">+</button>
                 </div>
                 <button
                     type="button"
                     @click="addToCart()"
-                    class="flex-1 py-3 px-4 rounded-2xl bg-[#EA580C] hover:bg-orange-700 text-white text-xs sm:text-sm font-extrabold transition cursor-pointer shadow-sm tabular-nums"
+                    class="flex-1 py-3 px-4 rounded-2xl bg-[#EA580C] hover:bg-orange-700 text-white text-xs sm:text-sm font-extrabold transition duration-150 active:scale-[0.98] cursor-pointer shadow-sm tabular-nums"
                 >
                     Tambah • <span x-text="formatRupiah(sheetLineTotal)"></span>
                 </button>
@@ -279,34 +359,20 @@
         </div>
     </div>
 
-    {{-- Bottom Navigation Bar --}}
-    <nav class="fixed bottom-0 left-0 right-0 z-20 bg-white border-t border-stone-200">
-        <div class="max-w-md md:max-w-3xl mx-auto grid grid-cols-3 h-14 text-[11px]">
-            <a href="{{ route('customer.catalog', ['token' => $table->qr_token]) }}" class="flex flex-col items-center justify-center text-[#EA580C] font-bold">
-                <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 0 0 6 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0 1 6 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 0 1 6-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0 0 18 18a8.967 8.967 0 0 0-6 2.292m0-14.25v14.25"/>
-                </svg>
-                Buku Menu
-            </a>
-            <a href="{{ route('customer.summary') }}" class="flex flex-col items-center justify-center text-stone-500 hover:text-stone-900">
-                <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 10.5V6a3.75 3.75 0 1 0-7.5 0v4.5m11.356-1.993 1.263 12c.07.665-.45 1.243-1.119 1.243H4.25a1.125 1.125 0 0 1-1.12-1.243l1.264-12A1.125 1.125 0 0 1 5.513 7.5h12.974c.576 0 1.059.435 1.119 1.007Z"/>
-                </svg>
-                Keranjang (<span x-text="totalQty"></span>)
-            </a>
-            <a href="{{ $lastOrderNumber ? route('customer.tracking', ['order' => $lastOrderNumber]) : route('customer.summary') }}" class="flex flex-col items-center justify-center text-stone-500 hover:text-stone-900">
-                <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/>
-                </svg>
-                Status Order
-            </a>
-        </div>
-    </nav>
+    {{-- Symmetrical 3-Column Bottom Navigation --}}
+    @include('customer.partials.bottom-nav', [
+        'active' => 'catalog',
+        'catalogUrl' => route('customer.catalog', ['token' => $table->qr_token]),
+        'summaryUrl' => route('customer.summary'),
+        'trackingUrl' => $lastOrderNumber ? route('customer.tracking', ['order' => $lastOrderNumber]) : route('customer.summary'),
+        'alpineCartQty' => 'totalQty',
+    ])
 </div>
 
 <script>
 function catalogApp(config) {
     return {
+        hydrated: false,
         tableToken: config.tableToken,
         tableNumber: config.tableNumber,
         menus: config.menus,
@@ -344,6 +410,11 @@ function catalogApp(config) {
             } catch (e) {
                 this.cart = [];
             }
+            this.hydrated = true;
+        },
+
+        selectCategory(catId) {
+            this.activeCategory = catId;
         },
 
         saveGuestName() {

@@ -18,14 +18,14 @@
     class="flex-1 flex flex-col"
 >
     {{-- Header --}}
-    <header class="bg-white border-b border-stone-200 px-4 py-3.5 sticky top-0 z-20 flex items-center justify-between gap-3">
-        <a href="{{ route('customer.catalog', ['token' => $table->qr_token]) }}" class="inline-flex items-center gap-1.5 text-xs font-bold text-stone-700 hover:text-stone-900">
+    <header class="bg-white/95 backdrop-blur-md border-b border-stone-200 px-4 py-3.5 sticky top-0 z-20 flex items-center justify-between gap-3">
+        <a href="{{ route('customer.catalog', ['token' => $table->qr_token]) }}" data-rh-nav class="inline-flex items-center gap-1.5 text-xs font-bold text-stone-700 hover:text-stone-900 transition active:scale-95">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18"/>
             </svg>
             Kembali ke Menu
         </a>
-        <div class="px-3 py-1 rounded-full bg-orange-50 border border-orange-200 text-xs font-extrabold text-orange-800">
+        <div class="px-3 py-1 rounded-full bg-orange-50 border border-orange-200 text-xs font-extrabold text-orange-800 tabular-nums">
             Meja {{ $table->table_number }}
         </div>
     </header>
@@ -33,9 +33,31 @@
     <div class="p-4 space-y-4">
         <h1 class="text-xl font-extrabold text-stone-900 tracking-tight">Ringkasan Pesanan</h1>
 
+        {{-- Initial Pre-Hydration Skeleton --}}
+        <div x-show="!hydrated" class="space-y-4">
+            <div class="bg-white rounded-3xl border border-stone-200 p-4 space-y-2">
+                <div class="w-28 h-3 rounded rh-skeleton"></div>
+                <div class="w-full h-10 rounded-2xl rh-skeleton"></div>
+            </div>
+            <div class="bg-white rounded-3xl border border-stone-200 p-4 space-y-3">
+                <div class="flex gap-3">
+                    <div class="w-14 h-14 rounded-2xl rh-skeleton shrink-0"></div>
+                    <div class="flex-1 space-y-2">
+                        <div class="w-1/2 h-4 rounded rh-skeleton"></div>
+                        <div class="w-3/4 h-3 rounded rh-skeleton"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         {{-- Empty Cart State --}}
-        <template x-if="cart.length === 0">
-            <div class="bg-white rounded-3xl border border-stone-200 p-8 text-center space-y-3 shadow-xs">
+        <template x-if="hydrated && cart.length === 0">
+            <div
+                x-transition:enter="transition rh-spring duration-200 rh-gpu"
+                x-transition:enter-start="opacity-0 translate-y-2"
+                x-transition:enter-end="opacity-100 translate-y-0"
+                class="bg-white rounded-3xl border border-stone-200 p-8 text-center space-y-3 shadow-xs"
+            >
                 <div class="w-14 h-14 mx-auto rounded-2xl bg-orange-50 text-[#EA580C] flex items-center justify-center">
                     <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 10.5V6a3.75 3.75 0 1 0-7.5 0v4.5m11.356-1.993 1.263 12c.07.665-.45 1.243-1.119 1.243H4.25a1.125 1.125 0 0 1-1.12-1.243l1.264-12A1.125 1.125 0 0 1 5.513 7.5h12.974c.576 0 1.059.435 1.119 1.007Z"/>
@@ -43,14 +65,19 @@
                 </div>
                 <h2 class="text-base font-extrabold text-stone-900">Keranjang Anda masih kosong</h2>
                 <p class="text-xs text-stone-500">Pilih hidangan dari buku menu terlebih dahulu untuk melanjutkan pemesanan.</p>
-                <a href="{{ route('customer.catalog', ['token' => $table->qr_token]) }}" class="inline-block px-5 py-2.5 rounded-2xl bg-[#EA580C] text-white text-xs font-bold hover:bg-orange-700 transition">
+                <a href="{{ route('customer.catalog', ['token' => $table->qr_token]) }}" data-rh-nav class="inline-block px-5 py-2.5 rounded-2xl bg-[#EA580C] text-white text-xs font-bold hover:bg-orange-700 transition active:scale-95">
                     Buka Buku Menu
                 </a>
             </div>
         </template>
 
-        <template x-if="cart.length > 0">
-            <div class="space-y-4">
+        <template x-if="hydrated && cart.length > 0">
+            <div
+                x-transition:enter="transition rh-spring duration-200 rh-gpu"
+                x-transition:enter-start="opacity-0 translate-y-2"
+                x-transition:enter-end="opacity-100 translate-y-0"
+                class="space-y-4"
+            >
                 {{-- Customer Name Input --}}
                 <div class="bg-white rounded-3xl border border-stone-200 p-4 space-y-2 shadow-xs">
                     <label class="block text-xs font-extrabold text-stone-800">Nama Pemesan</label>
@@ -58,7 +85,7 @@
                         type="text"
                         x-model="customerName"
                         @change="localStorage.setItem(storageNameKey, customerName)"
-                        class="w-full rounded-2xl border border-stone-200 px-3.5 py-2.5 text-sm font-semibold focus:outline-none focus:border-orange-500"
+                        class="w-full rounded-2xl border border-stone-200 px-3.5 py-2.5 text-sm font-semibold focus:outline-none focus:border-orange-500 transition"
                         placeholder="Masukkan nama Anda"
                     >
                 </div>
@@ -70,7 +97,17 @@
                             <div class="flex items-start justify-between gap-3">
                                 <div class="flex items-start gap-3 min-w-0">
                                     <template x-if="item.image_url">
-                                        <img :src="item.image_url" :alt="item.name" class="w-14 h-14 rounded-2xl object-cover shrink-0 bg-stone-100">
+                                        <div x-data="{ loaded: false }" class="w-14 h-14 rounded-2xl overflow-hidden shrink-0 rh-skeleton">
+                                            <img
+                                                :src="item.image_url"
+                                                :alt="item.name"
+                                                x-init="if ($el.complete && $el.naturalWidth > 0) loaded = true"
+                                                x-on:load="loaded = true"
+                                                x-on:error="loaded = true"
+                                                :class="loaded ? 'opacity-100' : 'opacity-0'"
+                                                class="w-full h-full object-cover transition-opacity duration-250"
+                                            >
+                                        </div>
                                     </template>
                                     <div class="min-w-0">
                                         <h3 class="text-sm font-extrabold text-stone-900" x-text="item.name"></h3>
@@ -92,7 +129,7 @@
                             <template x-if="editingNoteIdx === idx">
                                 <div class="flex items-center gap-2">
                                     <input type="text" x-model="editingNoteText" class="flex-1 rounded-xl border border-stone-200 px-3 py-1.5 text-xs focus:outline-none focus:border-orange-500" placeholder="Catatan dapur...">
-                                    <button type="button" @click="saveItemNote(idx)" class="px-3 py-1.5 rounded-xl bg-stone-900 text-white text-xs font-bold cursor-pointer">Simpan</button>
+                                    <button type="button" @click="saveItemNote(idx)" class="px-3 py-1.5 rounded-xl bg-stone-900 text-white text-xs font-bold transition active:scale-95 cursor-pointer">Simpan</button>
                                 </div>
                             </template>
 
@@ -101,9 +138,9 @@
                                     <span x-text="item.kitchen_notes ? 'Ubah Catatan' : '+ Catatan Dapur'"></span>
                                 </button>
                                 <div class="inline-flex items-center gap-2 bg-stone-100 rounded-xl p-0.5">
-                                    <button type="button" @click="updateQty(idx, -1)" class="w-7 h-7 rounded-lg bg-white text-stone-800 font-bold text-xs shadow-2xs cursor-pointer">-</button>
+                                    <button type="button" @click="updateQty(idx, -1)" class="w-7 h-7 rounded-lg bg-white text-stone-800 font-bold text-xs shadow-2xs transition active:scale-90 cursor-pointer">-</button>
                                     <span class="w-5 text-center text-xs font-extrabold tabular-nums" x-text="item.quantity"></span>
-                                    <button type="button" @click="updateQty(idx, 1)" class="w-7 h-7 rounded-lg bg-white text-stone-800 font-bold text-xs shadow-2xs cursor-pointer">+</button>
+                                    <button type="button" @click="updateQty(idx, 1)" class="w-7 h-7 rounded-lg bg-white text-stone-800 font-bold text-xs shadow-2xs transition active:scale-90 cursor-pointer">+</button>
                                 </div>
                             </div>
                         </div>
@@ -114,7 +151,7 @@
                 <div class="bg-white rounded-3xl border border-stone-200 p-4 space-y-3 shadow-xs">
                     <h2 class="text-xs font-extrabold uppercase tracking-wider text-stone-500">Pilih Metode Pembayaran</h2>
 
-                    <label class="flex items-start gap-3 p-3.5 rounded-2xl border cursor-pointer transition"
+                    <label class="flex items-start gap-3 p-3.5 rounded-2xl border cursor-pointer transition duration-150"
                            :class="paymentMethod === 'midtrans' ? 'border-[#EA580C] bg-orange-50/70' : 'border-stone-200 hover:bg-stone-50'">
                         <input type="radio" name="payment_method" value="midtrans" x-model="paymentMethod" class="mt-0.5 accent-[#EA580C]">
                         <div class="flex-1">
@@ -126,7 +163,7 @@
                         </div>
                     </label>
 
-                    <label class="flex items-start gap-3 p-3.5 rounded-2xl border cursor-pointer transition"
+                    <label class="flex items-start gap-3 p-3.5 rounded-2xl border cursor-pointer transition duration-150"
                            :class="paymentMethod === 'cash' ? 'border-[#EA580C] bg-orange-50/70' : 'border-stone-200 hover:bg-stone-50'">
                         <input type="radio" name="payment_method" value="cash" x-model="paymentMethod" class="mt-0.5 accent-[#EA580C]">
                         <div class="flex-1">
@@ -158,7 +195,7 @@
                     type="button"
                     @click="submitOrder()"
                     :disabled="submitting"
-                    class="w-full py-4 rounded-2xl bg-[#EA580C] hover:bg-orange-700 text-white text-sm font-extrabold shadow-lg shadow-orange-600/20 transition disabled:opacity-50 cursor-pointer"
+                    class="w-full py-4 rounded-2xl bg-[#EA580C] hover:bg-orange-700 text-white text-sm font-extrabold shadow-lg shadow-orange-600/20 transition duration-150 active:scale-[0.98] disabled:opacity-50 cursor-pointer"
                 >
                     <span x-show="!submitting" x-text="paymentMethod === 'midtrans' ? 'Lanjut Bayar Sekarang' : 'Kirim Pesanan ke Dapur'"></span>
                     <span x-show="submitting">Mengirim Pesanan...</span>
@@ -167,9 +204,25 @@
         </template>
     </div>
 
-    {{-- Dual-Mode QRIS Simulation Modal (when Sandbox Server Key is unconfigured) --}}
-    <div x-show="simModalOpen" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-stone-950/60 p-4">
-        <div class="bg-white rounded-3xl max-w-sm w-full p-6 text-center space-y-4 shadow-2xl">
+    {{-- Dual-Mode QRIS Simulation Modal --}}
+    <div
+        x-show="simModalOpen"
+        x-cloak
+        x-transition:enter="transition ease-out duration-200 rh-gpu"
+        x-transition:enter-start="opacity-0"
+        x-transition:enter-end="opacity-100"
+        x-transition:leave="transition ease-in duration-150 rh-gpu"
+        x-transition:leave-start="opacity-100"
+        x-transition:leave-end="opacity-0"
+        class="fixed inset-0 z-50 flex items-center justify-center bg-stone-950/60 backdrop-blur-[2px] p-4"
+    >
+        <div
+            x-show="simModalOpen"
+            x-transition:enter="transition rh-spring duration-250 rh-gpu"
+            x-transition:enter-start="opacity-0 scale-95 translate-y-3"
+            x-transition:enter-end="opacity-100 scale-100 translate-y-0"
+            class="bg-white rounded-3xl max-w-sm w-full p-6 text-center space-y-4 shadow-2xl"
+        >
             <span class="inline-block px-3 py-1 rounded-full bg-orange-100 text-orange-800 text-[11px] font-extrabold">
                 Mode Demo QRIS
             </span>
@@ -185,18 +238,28 @@
                 type="button"
                 @click="confirmSimulatedPayment()"
                 :disabled="verifyingSim"
-                class="w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-extrabold transition cursor-pointer"
+                class="w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-extrabold transition active:scale-[0.98] cursor-pointer"
             >
                 <span x-show="!verifyingSim">Konfirmasi Pembayaran Lunas</span>
                 <span x-show="verifyingSim">Memverifikasi...</span>
             </button>
         </div>
     </div>
+
+    {{-- Symmetrical 3-Column Bottom Navigation --}}
+    @include('customer.partials.bottom-nav', [
+        'active' => 'summary',
+        'catalogUrl' => route('customer.catalog', ['token' => $table->qr_token]),
+        'summaryUrl' => route('customer.summary'),
+        'trackingUrl' => session('last_order_number') ? route('customer.tracking', ['order' => session('last_order_number')]) : route('customer.summary'),
+        'alpineCartQty' => 'totalPortions',
+    ])
 </div>
 
 <script>
 function summaryApp(config) {
     return {
+        hydrated: false,
         tableToken: config.tableToken,
         tableNumber: config.tableNumber,
         storeUrl: config.storeUrl,
@@ -236,6 +299,7 @@ function summaryApp(config) {
             } catch (e) {
                 this.cart = [];
             }
+            this.hydrated = true;
         },
 
         saveCart() {

@@ -48,3 +48,90 @@
 .rh-scroll::-webkit-scrollbar-thumb:hover {
     background-color: rgba(148, 163, 184, 0.6);
 }
+
+/* 60fps GPU-Accelerated Shimmer Skeleton (Pure transform, no repaint jank) */
+@keyframes rh-shimmer-slide {
+    0% {
+        transform: translate3d(-100%, 0, 0);
+    }
+    100% {
+        transform: translate3d(100%, 0, 0);
+    }
+}
+
+.rh-skeleton {
+    position: relative;
+    overflow: hidden;
+    background-color: #E7E5E4;
+}
+
+.rh-skeleton::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: translate3d(-100%, 0, 0);
+    background: linear-gradient(
+        90deg,
+        transparent 0%,
+        rgba(255, 255, 255, 0.55) 50%,
+        transparent 100%
+    );
+    animation: rh-shimmer-slide 1.35s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    will-change: transform;
+}
+
+.rh-skeleton-dark {
+    position: relative;
+    overflow: hidden;
+    background-color: #27272A;
+}
+
+.rh-skeleton-dark::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: translate3d(-100%, 0, 0);
+    background: linear-gradient(
+        90deg,
+        transparent 0%,
+        rgba(255, 255, 255, 0.08) 50%,
+        transparent 100%
+    );
+    animation: rh-shimmer-slide 1.35s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    will-change: transform;
+}
+
+/* 60fps Progress Bar for Slow Network Navigation */
+@keyframes rh-progress-indeterminate {
+    0% {
+        transform: translate3d(-100%, 0, 0) scaleX(0.35);
+    }
+    50% {
+        transform: translate3d(15%, 0, 0) scaleX(0.6);
+    }
+    100% {
+        transform: translate3d(100%, 0, 0) scaleX(0.35);
+    }
+}
+
+.rh-nav-progress {
+    animation: rh-progress-indeterminate 1.1s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    will-change: transform;
+}
+
+/* Smooth GPU Surface Motion & Tactile Press */
+.rh-gpu {
+    will-change: transform, opacity;
+}
+
+.rh-spring {
+    transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .rh-skeleton::after,
+    .rh-skeleton-dark::after,
+    .rh-nav-progress {
+        animation: none !important;
+    }
+}
