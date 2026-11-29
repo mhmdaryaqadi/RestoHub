@@ -16,7 +16,9 @@ class TableResource extends Resource
 
     protected static ?string $navigationIcon = 'heroicon-o-qr-code';
 
-    protected static ?string $navigationLabel = 'Meja Restoran';
+    protected static ?string $navigationLabel = 'Meja & QR Code';
+
+    protected static ?string $navigationGroup = 'Master Data';
 
     public static function form(Form $form): Form
     {
@@ -72,25 +74,33 @@ class TableResource extends Resource
                     ->sortable(),
                 Tables\Columns\TextColumn::make('status')
                     ->label('Status')
-                    ->badge(),
+                    ->badge()
+                    ->color(fn (string $state): string => match ($state) {
+                        'available' => 'success',
+                        'occupied' => 'warning',
+                        default => 'gray',
+                    }),
                 Tables\Columns\TextColumn::make('qr_token')
                     ->label('QR Token')
                     ->copyable()
                     ->toggleable(isToggledHiddenByDefault: true),
-                Tables\Columns\TextColumn::make('created_at')
-                    ->dateTime()
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
-                Tables\Columns\TextColumn::make('updated_at')
-                    ->dateTime()
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
-                //
+                Tables\Filters\SelectFilter::make('floor')
+                    ->label('Lantai')
+                    ->options([
+                        'Lt 1' => 'Lt 1',
+                        'Lt 2' => 'Lt 2',
+                    ]),
             ])
             ->actions([
+                Tables\Actions\Action::make('qr')
+                    ->label('Cetak QR')
+                    ->icon('heroicon-o-qr-code')
+                    ->color('info')
+                    ->url(fn (TableModel $record): string => route('admin.tables.qr', $record), shouldOpenInNewTab: true),
                 Tables\Actions\EditAction::make(),
+                Tables\Actions\DeleteAction::make(),
             ])
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([
@@ -101,9 +111,7 @@ class TableResource extends Resource
 
     public static function getRelations(): array
     {
-        return [
-            //
-        ];
+        return [];
     }
 
     public static function getPages(): array
