@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\TableQrController;
 use App\Http\Controllers\Customer\MenuCatalogController;
 use App\Http\Controllers\Customer\OrderController;
 use App\Http\Controllers\Customer\TrackingController;
+use App\Http\Controllers\Kds\KdsController;
 use App\Http\Controllers\MidtransController;
 use Illuminate\Support\Facades\Route;
 
@@ -21,6 +22,15 @@ Route::get('/api/track/{order:order_number}/status', [TrackingController::class,
 
 // Midtrans Webhook Callback (CSRF excluded in bootstrap/app.php)
 Route::post('/midtrans/callback', [MidtransController::class, 'callback'])->name('midtrans.callback');
+
+// KDS Dapur & Kasir (Desktop & Tablet — Role: admin, cashier, kitchen)
+Route::middleware(['auth', 'role:admin,cashier,kitchen'])->group(function () {
+    Route::get('/kds', [KdsController::class, 'index'])->name('kds.board');
+    Route::get('/api/kds/orders', [KdsController::class, 'activeOrders'])->name('api.kds.orders');
+    Route::patch('/kds/orders/{order}/status', [KdsController::class, 'updateStatus'])->name('kds.orders.status');
+    Route::post('/kds/orders/manual', [KdsController::class, 'storeManualOrder'])->name('kds.orders.manual');
+    Route::get('/kds/orders/{order}/print', [KdsController::class, 'printTicket'])->name('kds.orders.print');
+});
 
 // Admin QR Generator
 Route::middleware(['auth', 'role:admin'])->group(function () {
