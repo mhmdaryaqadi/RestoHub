@@ -10,11 +10,16 @@ use Illuminate\Support\Facades\DB;
 
 class TopMenusWidget extends BaseWidget
 {
-    protected static ?string $heading = 'Menu Terlaris';
+    protected static ?string $heading = 'Top 5 Menu Terlaris';
 
     protected static ?int $sort = 3;
 
-    protected int | string | array $columnSpan = 'full';
+    protected static bool $isLazy = false;
+
+    protected int | string | array $columnSpan = [
+        'default' => 'full',
+        'md' => 5,
+    ];
 
     public function table(Table $table): Table
     {
@@ -37,11 +42,20 @@ class TopMenusWidget extends BaseWidget
                     ->limit(5)
             )
             ->columns([
-                Tables\Columns\TextColumn::make('menu_name')->label('Nama Hidangan'),
-                Tables\Columns\TextColumn::make('category_name')->label('Kategori')->badge(),
-                Tables\Columns\TextColumn::make('total_qty')->label('Terjual')->suffix(' porsi')->alignCenter(),
-                Tables\Columns\TextColumn::make('total_revenue')->label('Total Penjualan')->money('IDR', locale: 'id'),
+                Tables\Columns\TextColumn::make('menu_name')
+                    ->label('Hidangan')
+                    ->weight('bold'),
+                Tables\Columns\TextColumn::make('total_qty')
+                    ->label('Terjual')
+                    ->suffix(' porsi')
+                    ->alignCenter(),
+                Tables\Columns\TextColumn::make('total_revenue')
+                    ->label('Penjualan')
+                    ->money('IDR', locale: 'id')
+                    ->alignEnd(),
             ])
+            ->emptyStateHeading('Belum ada penjualan')
+            ->emptyStateDescription('Hidangan paling laris akan tampil di sini.')
             ->paginated(false);
     }
 
