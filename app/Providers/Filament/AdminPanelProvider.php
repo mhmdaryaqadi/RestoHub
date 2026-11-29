@@ -2,6 +2,7 @@
 
 namespace App\Providers\Filament;
 
+use App\Http\Middleware\RedirectStaffToWorkspace;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -28,16 +29,22 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->brandName('RestoHub')
+            ->font('Plus Jakarta Sans')
             ->login()
             ->colors([
-                'primary' => Color::Amber,
+                'primary' => Color::Orange,
             ])
             ->navigationItems([
-                NavigationItem::make('KDS Dapur & Kasir')
-                    ->url('/kds', shouldOpenInNewTab: true)
-                    ->icon('heroicon-o-tv')
+                NavigationItem::make('Terminal Kasir (POS)')
+                    ->url('/pos', shouldOpenInNewTab: true)
+                    ->icon('heroicon-o-calculator')
                     ->group('Operasional')
                     ->sort(1),
+                NavigationItem::make('Layar Dapur (KDS)')
+                    ->url('/kds', shouldOpenInNewTab: true)
+                    ->icon('heroicon-o-fire')
+                    ->group('Operasional')
+                    ->sort(2),
             ])
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\\Filament\\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\\Filament\\Pages')
@@ -61,6 +68,7 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->authMiddleware([
                 Authenticate::class,
+                RedirectStaffToWorkspace::class,
             ]);
     }
 }

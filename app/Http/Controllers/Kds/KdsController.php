@@ -16,15 +16,13 @@ use Throwable;
 class KdsController extends Controller
 {
     /**
-     * Menampilkan papan Kanban Kitchen Display System (KDS) & POS (Wireframe Hal 5).
+     * Menampilkan papan Kitchen Display System (KDS) Dark Mode Back-of-House.
      */
     public function index(): View
     {
         $initialPayload = $this->buildActiveOrdersPayload();
-        $menus = Menu::where('is_available', true)->orderBy('name')->get(['id', 'name', 'base_price']);
-        $tables = Table::orderBy('table_number')->get(['id', 'table_number', 'floor', 'status']);
 
-        return view('kds.board', compact('initialPayload', 'menus', 'tables'));
+        return view('kds.board', compact('initialPayload'));
     }
 
     /**
@@ -210,7 +208,7 @@ class KdsController extends Controller
 
         $mapped = $orders->map(function (Order $order) {
             $elapsedMinutes = (int) $order->created_at->diffInMinutes(now());
-            $progressPct = min(100, max(15, (int) round(($elapsedMinutes / 15) * 100)));
+            $slaLevel = $elapsedMinutes >= 10 ? 'urgent' : ($elapsedMinutes >= 5 ? 'warn' : 'normal');
 
             return [
                 'id' => $order->id,
@@ -220,20 +218,17 @@ class KdsController extends Controller
                 'floor' => $order->table?->floor ?? 'Takeaway',
                 'takeaway_number' => $order->takeaway_number,
                 'customer_name' => $order->customer_name,
-                'total_amount' => (int) $order->total_amount,
-                'payment_method' => $order->payment_method,
                 'payment_status' => $order->payment_status,
                 'order_status' => $order->order_status,
                 'time_label' => $order->created_at->format('H:i') . ' WIB',
                 'elapsed_minutes' => $elapsedMinutes,
-                'progress_pct' => $progressPct,
+                'sla_level' => $slaLevel,
                 'print_url' => route('kds.orders.print', $order),
                 'items' => $order->items->map(function ($item) {
                     return [
                         'id' => $item->id,
                         'menu_name' => $item->menu?->name ?? 'Menu',
                         'quantity' => (int) $item->quantity,
-                        'subtotal' => (int) $item->subtotal,
                         'kitchen_notes' => $item->kitchen_notes,
                         'modifiers' => $item->modifiers->pluck('modifier_name')->values()->all(),
                     ];
@@ -241,12 +236,30 @@ class KdsController extends Controller
             ];
         })->values()->all();
 
+        // All-Day Count: total porsi hidangan yang sedang antre / dimasak
+        $allDayMap = [];
+        foreach ($orders->whereIn('order_status', ['pending', 'received', 'cooking']) as $ord) {
+            foreach ($ord->items as $item) {
+                $name = $item->menu?->name ?? 'Menu';
+                if (! isset($allDayMap[$name])) {
+                    $allDayMap[$name] = 0;
+                }
+                $allDayMap[$name] += (int) $item->quantity;
+            }
+        }
+        arsort($allDayMap);
+        $allDayItems = collect($allDayMap)->map(fn ($qty, $name) => [
+            'name' => $name,
+            'qty' => $qty,
+        ])->values()->all();
+
         $waiting = collect($mapped)->whereIn('order_status', ['pending', 'received'])->count();
         $cooking = collect($mapped)->where('order_status', 'cooking')->count();
         $ready = collect($mapped)->where('order_status', 'ready')->count();
 
         return [
             'orders' => $mapped,
+            'all_day_items' => $allDayItems,
             'stats' => [
                 'total' => count($mapped),
                 'waiting' => $waiting,
@@ -255,7 +268,6 @@ class KdsController extends Controller
                 'avg_time' => $completedToday->isNotEmpty() ? "{$avgMinutes}m {$avgSeconds}s" : '0m 0s',
                 'completed_today' => $completedToday->count(),
             ],
-            'tables' => Table::orderBy('table_number')->get(['id', 'table_number', 'floor', 'capacity', 'status'])->toArray(),
         ];
     }
 }

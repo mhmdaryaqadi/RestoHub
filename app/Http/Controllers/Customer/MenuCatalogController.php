@@ -5,10 +5,10 @@ namespace App\Http\Controllers\Customer;
 use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Menu;
+use App\Models\Order;
 use App\Models\Table;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
 class MenuCatalogController extends Controller
@@ -68,7 +68,7 @@ class MenuCatalogController extends Controller
                 'name' => $menu->name,
                 'description' => $menu->description,
                 'base_price' => (int) $menu->base_price,
-                'image_url' => $menu->image ? Storage::url($menu->image) : null,
+                'image_url' => $menu->image_url,
                 'badge' => $menu->badge,
                 'is_available' => (bool) $menu->is_available,
                 'modifier_groups' => $menu->modifierGroups->map(function ($group) {
@@ -90,7 +90,11 @@ class MenuCatalogController extends Controller
         })->values()->all();
 
         $lastOrderNumber = session('last_order_number');
+        $activeTableOrders = Order::where('table_id', $table->id)
+            ->whereIn('order_status', ['pending', 'received', 'cooking', 'ready'])
+            ->latest()
+            ->get(['id', 'order_number', 'order_status', 'payment_status', 'total_amount']);
 
-        return view('customer.catalog', compact('table', 'categories', 'menusPayload', 'lastOrderNumber'));
+        return view('customer.catalog', compact('table', 'categories', 'menusPayload', 'lastOrderNumber', 'activeTableOrders'));
     }
 }
