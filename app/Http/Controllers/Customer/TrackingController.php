@@ -1,0 +1,51 @@
+<?php
+
+namespace App\Http\Controllers\Customer;
+
+use App\Http\Controllers\Controller;
+use App\Http\Controllers\MidtransController;
+use App\Models\Order;
+use Illuminate\Http\JsonResponse;
+use Illuminate\View\View;
+
+class TrackingController extends Controller
+{
+    /**
+     * Menampilkan halaman Live Order Tracking pelanggan (Wireframe Hal 4).
+     */
+    public function show(Order $order): View
+    {
+        $order->load(['table', 'items.menu', 'items.modifiers']);
+
+        session(['last_order_number' => $order->order_number]);
+
+        $midtransConfigured = MidtransController::isSandboxConfigured();
+        $midtransClientKey = config('services.midtrans.client_key');
+        $snapJsUrl = MidtransController::snapJsUrl();
+        $simulationQrisSvg = ($order->payment_method === 'midtrans' && $order->payment_status === 'unpaid' && ! $order->snap_token)
+            ? MidtransController::generateSimulationQrisSvg($order)
+            : null;
+
+        return view('customer.tracking', compact(
+            'order',
+            'midtransConfigured',
+            'midtransClientKey',
+            'snapJsUrl',
+            'simulationQrisSvg'
+        ));
+    }
+
+    /**
+     * Endpoint polling status pesanan untuk memperbarui stepper di HP pelanggan.
+     */
+    public function status(Order $order): JsonResponse
+    {
+        return response()->json([
+            'order_number' => $order->order_number,
+            'order_status' => $order->order_status,
+            'payment_status' => $order->payment_status,
+            'payment_method' => $order->payment_method,
+            'updated_at' => $order->updated_at?->format('H:i') . ' WIB',
+        ]);
+    }
+}
