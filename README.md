@@ -58,3 +58,25 @@ Terdapat pembatasan akses yang diterapkan melalui *middleware* `CheckRole` dan `
 
 ## 7. Daftar Rute Utama, Mode Pembayaran, & Tim Pengembang
 
+### Daftar Rute Utama
+- `/order` — Katalog menu mandiri pelanggan berbasis QR meja
+- `/checkout` — Ringkasan pesanan, perhitungan PB1 10%, dan pemilihan pembayaran
+- `/track/{order}` — Halaman pemantauan status pesanan pelanggan
+- `/pos` — Terminal Kasir POS (*Point of Sale*) dan monitor order per meja
+- `/kds` — Layar Dapur (*Kitchen Display System*) mode gelap
+- `/admin` — Panel Back-Office Filament (Master Data, Staf, & Analitik)
+
+### Mode Pembayaran (Midtrans Dual-Mode)
+Aplikasi mendukung integrasi **Midtrans Snap API** melalui `MidtransController`. Apabila `MIDTRANS_SERVER_KEY` dan `MIDTRANS_CLIENT_KEY` pada berkas `.env` diisi dengan kunci Sandbox/Production, sistem memunculkan pop-up Midtrans Snap resmi. Apabila kunci masih dikosongkan, sistem otomatis menjalankan **Mode Simulasi QRIS Lokal** agar alur pemesanan tetap dapat diuji secara penuh.
+
+### Tim Pengembang — Kelompok 7 (Teknik Informatika, Universitas Pancasila)
+| No | Nama Anggota | NIM |
+| :--- | :--- | :--- |
+| 1 | Muhammad Arya Alqadi | 4524210058 |
+| 2 | Muzakki Abrar | 4524210071 |
+| 3 | Rangga Veda Aswangga | 4524210118 |
+| 4 | Muhammad Arkan | 4524210114 |
+| 5 | Delsyad Iza | 4524210025 |
+| 6 | Muhammad Jibran Ferdian | 4524210067 |
+| 7 | Daffa Richadatul'Aisy | 4524210136 |
+
