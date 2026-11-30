@@ -34,7 +34,18 @@
 ---
 
 ## 5. Akun Pengujian & Hak Akses Peran (RBAC)
+Staff masuk melalui halaman login (`/admin/login`), lalu akan diarahkan secara otomatis ke ruang kerja masing-masing berdasarkan kolom `role`:
 
+|         Peran         |        Email        | Kata Sandi |       Ruang Kerja Otomatis            |
+
+
+| **Admin** (`admin`)   | `admin@restohub.id` | `password` | Panel Back-Office Filament (`/admin`) |
+
+| **Kasir** (`cashier`) | `kasir@restohub.id` | `password` | Terminal Kasir POS (`/pos`)           |
+
+| **Dapur** (`kitchen`) | `dapur@restohub.id` | `password` | Layar Dapur KDS (`/kds`)              |
+
+Terdapat pembatasan akses yang diterapkan melalui *middleware* `CheckRole` dan `RedirectStaffToWorkspace` sehingga staff kasir atau dapur tidak dapat membuka halaman pengelolaan data master Admin.
 
 
 ---
