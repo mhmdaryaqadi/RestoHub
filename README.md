@@ -22,6 +22,20 @@
 ---
 
 ## 3. Struktur Basis Data (10 Tabel 3NF)
+Basis data dirancang menggunakan 10 tabel relasional yang telah dinormalisasi (3NF):
+
+| No    | Nama Tabel 		    | Fungsi Utama  										                                                                |
+| :---  | :---        		    | :---												                                                                    |
+| 1     | `users`     		    | Menyimpan akun staf internal (`admin`, `cashier`, `kitchen`) beserta kredensial autentikasi.                          |
+| 2     | `tables` 		        | Menyimpan data meja restoran (`table_number`, `floor`, `capacity`, `qr_token`). 		                                |
+| 3     | `categories`  	    | Mengelompokkan menu hidangan (`Makanan`, `Minuman`, `Cemilan`). 				                                        |
+| 4     | `menus` 		        | Menyimpan katalog hidangan, harga dasar, foto produk, badge, dan status ketersediaan stok. 	                        |
+| 5 	| `modifier_groups`     | Menyimpan grup pilihan varian (Tingkat Pedas, Pilihan Tambahan, Tingkat Gula, Tingkat Es). 	                        |
+| 6 	| `modifier_options`    | Menyimpan opsi varian beserta biaya tambahannya (contoh: `+ Telur Ceplok` Rp 4.000). 		                            |	
+| 7 	| `menu_modifier_groups`| Tabel pivot penghubung relasi *Many-to-Many* antara `menus` dan `modifier_groups`. 		                            |
+| 8 	| `orders` 		        | Menyimpan induk transaksi pesanan, nomor penanda/takeaway, PB1 10%, status pembayaran, status dapur, dan data Midtrans|
+| 9 	| `order_items` 	    | Menyimpan rincian item pesanan, jumlah porsi, subtotal, serta catatan khusus dapur. 		                            |
+| 10 	| `order_item_modifiers`| Menyimpan *snapshot* permanen varian yang dipilih pelanggan saat transaksi terjadi. 		                            |
 
 
 
