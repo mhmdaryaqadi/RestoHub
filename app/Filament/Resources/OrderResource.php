@@ -42,10 +42,8 @@ class OrderResource extends Resource
                     ->formatStateUsing(fn (string $state): string => $state === 'dine_in' ? 'Dine-In' : 'Takeaway')
                     ->color(fn (string $state): string => $state === 'dine_in' ? 'info' : 'gray'),
                 Tables\Columns\TextColumn::make('table.table_number')
-                    ->label('Meja / Bungkus')
-                    ->formatStateUsing(fn ($state, Order $record): string => $record->order_type === 'dine_in'
-                        ? ('Meja ' . ($state ?? '-'))
-                        : ($record->takeaway_number ?? 'Takeaway')),
+                    ->label('Meja / Penanda / Bungkus')
+                    ->formatStateUsing(fn ($state, Order $record): string => $record->service_label),
                 Tables\Columns\TextColumn::make('customer_name')
                     ->label('Pemesan')
                     ->searchable(),

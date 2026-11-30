@@ -49,8 +49,8 @@
             </div>
             <div class="flex justify-between">
                 <span class="text-slate-500">Layanan</span>
-                <span class="font-semibold text-slate-900">
-                    {{ $order->order_type === 'dine_in' ? 'Meja ' . ($order->table?->table_number ?? '-') : 'Takeaway (' . ($order->takeaway_number ?? 'Bungkus') . ')' }}
+                <span class="font-extrabold text-slate-900">
+                    {{ $order->service_label }}
                 </span>
             </div>
             <div class="flex justify-between">
@@ -104,6 +104,17 @@
             @if ($order->paid_at)
                 <p class="tabular-nums">Dibayar pada {{ $order->paid_at->format('H:i:s') }} WIB</p>
             @endif
+
+            @if (!empty($trackingQrSvg))
+                <div class="mt-4 pt-3 border-t border-dashed border-slate-300 flex flex-col items-center">
+                    <div class="p-2 bg-white rounded-xl border border-slate-200 inline-block">
+                        {!! $trackingQrSvg !!}
+                    </div>
+                    <p class="mt-2 text-[11px] font-semibold text-slate-700">Scan QR untuk Pantau Progres Dapur</p>
+                    <p class="text-[10px] text-slate-400">(Opsional • Makanan diantar sesuai nomor meja / penanda)</p>
+                </div>
+            @endif
+
             <p class="pt-3 font-medium text-slate-700">Terima kasih atas kunjungan Anda!</p>
         </div>
     </div>

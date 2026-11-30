@@ -9,7 +9,7 @@
                     {{ $greeting }}, {{ $userName }}
                 </h2>
                 <p style="font-size: 0.8125rem; color: #A8A29E; margin: 0.25rem 0 0 0;">
-                    Meja terisi <strong style="color: #FFFFFF;">{{ $occupiedTables }}/{{ $totalTables }}</strong>
+                    Meja order aktif <strong style="color: #FFFFFF;">{{ $occupiedTables }}/{{ $totalTables }}</strong>
                     • Tagihan menunggu kasir <strong style="color: {{ $unpaidBills > 0 ? '#FBBF24' : '#FFFFFF' }};">{{ $unpaidBills }}</strong>
                     • Antrean dapur aktif <strong style="color: #FB923C;">{{ $activeKitchen }}</strong>
                 </p>

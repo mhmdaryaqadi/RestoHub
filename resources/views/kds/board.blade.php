@@ -124,7 +124,7 @@
                         <div>
                             <div class="flex flex-wrap items-center gap-1.5">
                                 <span class="px-2.5 py-1 rounded-lg bg-zinc-100 text-zinc-950 text-xs font-extrabold tracking-tight"
-                                      x-text="order.order_type === 'dine_in' ? ('MEJA ' + (order.table_number || '-')) : ('BUNGKUS ' + (order.takeaway_number || ''))"></span>
+                                      x-text="order.service_label"></span>
                                 <span class="text-xs font-bold text-zinc-300 tabular-nums" x-text="order.order_number"></span>
                             </div>
                             <p class="text-xs text-zinc-400 mt-1" x-text="order.customer_name + ' • ' + order.time_label"></p>
@@ -199,7 +199,7 @@
                         <div>
                             <div class="flex flex-wrap items-center gap-1.5">
                                 <span class="px-2.5 py-1 rounded-lg bg-orange-600 text-white text-xs font-extrabold tracking-tight"
-                                      x-text="order.order_type === 'dine_in' ? ('MEJA ' + (order.table_number || '-')) : ('BUNGKUS ' + (order.takeaway_number || ''))"></span>
+                                      x-text="order.service_label"></span>
                                 <span class="text-xs font-bold text-zinc-300 tabular-nums" x-text="order.order_number"></span>
                             </div>
                             <p class="text-xs text-zinc-400 mt-1" x-text="order.customer_name + ' • ' + order.time_label"></p>
@@ -267,7 +267,7 @@
                         <div>
                             <div class="flex flex-wrap items-center gap-1.5">
                                 <span class="px-2.5 py-1 rounded-lg bg-emerald-500 text-zinc-950 text-xs font-extrabold tracking-tight"
-                                      x-text="order.order_type === 'dine_in' ? ('MEJA ' + (order.table_number || '-')) : ('BUNGKUS ' + (order.takeaway_number || ''))"></span>
+                                      x-text="order.service_label"></span>
                                 <span class="text-xs font-bold text-zinc-300 tabular-nums" x-text="order.order_number"></span>
                             </div>
                             <p class="text-xs text-zinc-400 mt-1" x-text="order.customer_name + ' • ' + order.time_label"></p>

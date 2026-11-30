@@ -39,14 +39,8 @@ class TableResource extends Resource
                     ->required()
                     ->numeric()
                     ->default(4),
-                Forms\Components\Select::make('status')
-                    ->label('Status Meja')
-                    ->options([
-                        'available' => 'Tersedia',
-                        'occupied' => 'Terisi',
-                    ])
-                    ->default('available')
-                    ->required(),
+                Forms\Components\Hidden::make('status')
+                    ->default('available'),
                 Forms\Components\TextInput::make('qr_token')
                     ->label('Token QR Meja')
                     ->default(fn () => 'qr-' . bin2hex(random_bytes(6)))
@@ -72,14 +66,6 @@ class TableResource extends Resource
                     ->label('Kapasitas')
                     ->numeric()
                     ->sortable(),
-                Tables\Columns\TextColumn::make('status')
-                    ->label('Status')
-                    ->badge()
-                    ->color(fn (string $state): string => match ($state) {
-                        'available' => 'success',
-                        'occupied' => 'warning',
-                        default => 'gray',
-                    }),
                 Tables\Columns\TextColumn::make('qr_token')
                     ->label('QR Token')
                     ->copyable()

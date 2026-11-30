@@ -18,7 +18,10 @@ class OperationalPulseWidget extends Widget
 
     protected function getViewData(): array
     {
-        $occupiedTables = Table::where('status', 'occupied')->count();
+        $activeTableCount = Order::whereNotNull('table_id')
+            ->whereIn('order_status', ['pending', 'received', 'cooking', 'ready'])
+            ->distinct('table_id')
+            ->count('table_id');
         $totalTables = Table::count();
         $unpaidBills = Order::where('payment_status', 'unpaid')
             ->where('order_status', '!=', 'cancelled')
@@ -40,7 +43,7 @@ class OperationalPulseWidget extends Widget
             'userName' => auth()->user()?->name ?? 'Admin RestoHub',
             'greeting' => $greeting,
             'todayLabel' => now()->locale('id')->translatedFormat('l, d F Y'),
-            'occupiedTables' => $occupiedTables,
+            'occupiedTables' => $activeTableCount,
             'totalTables' => $totalTables,
             'unpaidBills' => $unpaidBills,
             'activeKitchen' => $activeKitchen,

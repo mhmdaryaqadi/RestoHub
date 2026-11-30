@@ -97,15 +97,11 @@
                             <div class="flex items-start justify-between gap-3">
                                 <div class="flex items-start gap-3 min-w-0">
                                     <template x-if="item.image_url">
-                                        <div x-data="{ loaded: false }" class="w-14 h-14 rounded-2xl overflow-hidden shrink-0 rh-skeleton">
+                                        <div class="w-14 h-14 rounded-2xl overflow-hidden shrink-0 bg-stone-100">
                                             <img
                                                 :src="item.image_url"
                                                 :alt="item.name"
-                                                x-init="if ($el.complete && $el.naturalWidth > 0) loaded = true"
-                                                x-on:load="loaded = true"
-                                                x-on:error="loaded = true"
-                                                :class="loaded ? 'opacity-100' : 'opacity-0'"
-                                                class="w-full h-full object-cover transition-opacity duration-250"
+                                                class="w-full h-full object-cover"
                                             >
                                         </div>
                                     </template>

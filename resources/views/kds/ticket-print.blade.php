@@ -28,7 +28,7 @@
     <div class="row">
         <span>Layanan:</span>
         <span class="bold" style="font-size: 15px;">
-            {{ $order->order_type === 'dine_in' ? 'MEJA ' . ($order->table?->table_number ?? '-') : 'BUNGKUS ' . ($order->takeaway_number ?? '') }}
+            {{ strtoupper($order->service_label) }}
         </span>
     </div>
     <div class="row"><span>Pemesan:</span><span>{{ $order->customer_name }}</span></div>

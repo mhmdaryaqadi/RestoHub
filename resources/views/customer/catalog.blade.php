@@ -159,22 +159,15 @@
                     class="h-full bg-white rounded-3xl border border-stone-200/80 p-3 shadow-xs flex gap-3.5 transition duration-200 rh-gpu"
                     :class="menu.is_available ? 'hover:border-orange-300 hover:shadow-md' : 'opacity-65'"
                 >
-                    {{-- Photo Thumbnail with Real Load-Aware Shimmer Skeleton --}}
-                    <div
-                        x-data="{ imgLoaded: false }"
-                        class="relative w-24 h-24 sm:w-28 sm:h-28 rounded-2xl overflow-hidden shrink-0 rh-skeleton"
-                    >
+                    {{-- Photo Thumbnail --}}
+                    <div class="relative w-24 h-24 sm:w-28 sm:h-28 rounded-2xl overflow-hidden shrink-0 bg-stone-100">
                         <template x-if="menu.image_url">
                             <img
                                 :src="menu.image_url"
                                 :alt="menu.name"
                                 loading="lazy"
                                 decoding="async"
-                                x-init="if ($el.complete && $el.naturalWidth > 0) imgLoaded = true"
-                                x-on:load="imgLoaded = true"
-                                x-on:error="imgLoaded = true"
-                                :class="imgLoaded ? 'opacity-100 scale-100' : 'opacity-0 scale-[1.02]'"
-                                class="w-full h-full object-cover transition duration-300 rh-spring rh-gpu"
+                                class="w-full h-full object-cover"
                             >
                         </template>
                         <template x-if="!menu.image_url">
@@ -286,7 +279,7 @@
             x-transition:leave-end="opacity-0 translate-y-8 sm:translate-y-3 sm:scale-95"
             class="bg-white w-full max-w-md sm:rounded-3xl rounded-t-3xl overflow-hidden shadow-2xl flex flex-col max-h-[90vh]"
         >
-            <div class="relative h-44 bg-stone-100 shrink-0 rh-skeleton">
+            <div class="relative h-44 bg-stone-100 shrink-0">
                 <template x-if="selectedMenu?.image_url">
                     <img :src="selectedMenu.image_url" :alt="selectedMenu.name" class="w-full h-full object-cover">
                 </template>

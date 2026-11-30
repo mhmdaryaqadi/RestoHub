@@ -45,7 +45,7 @@
                     <span class="ml-1.5 font-extrabold tabular-nums" x-text="stats.unpaid_count"></span>
                 </div>
                 <div class="px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-200 text-xs whitespace-nowrap">
-                    <span class="text-slate-500">Meja</span>
+                    <span class="text-slate-500">Meja Aktif</span>
                     <span class="ml-1.5 font-bold text-slate-900 tabular-nums" x-text="stats.occupied_tables + '/' + stats.total_tables"></span>
                 </div>
                 <div class="px-3 py-1.5 rounded-xl border text-xs whitespace-nowrap transition-colors duration-200"
@@ -95,7 +95,7 @@
                         class="px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer flex items-center gap-1.5"
                         :class="mainTab === 'tables' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'"
                     >
-                        <span>Denah Meja</span>
+                        <span>Monitor Meja</span>
                         <span class="px-1.5 py-0.5 rounded-full text-[10px] tabular-nums"
                               :class="stats.occupied_tables > 0 ? 'bg-orange-100 text-orange-700' : 'bg-slate-100 text-slate-500'"
                               x-text="stats.occupied_tables"></span>
@@ -174,17 +174,13 @@
                             :disabled="!menu.is_available"
                             class="h-full group text-left bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs hover:border-orange-400 hover:shadow-md transition duration-150 active:scale-[0.98] rh-gpu flex flex-col disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                         >
-                            <div x-data="{ loaded: false }" class="relative h-28 w-full rh-skeleton overflow-hidden shrink-0">
+                            <div class="relative h-28 w-full bg-slate-100 overflow-hidden shrink-0">
                                 <template x-if="menu.image_url">
                                     <img
                                         :src="menu.image_url"
                                         :alt="menu.name"
                                         loading="lazy"
                                         decoding="async"
-                                        x-init="if ($el.complete && $el.naturalWidth > 0) loaded = true"
-                                        x-on:load="loaded = true"
-                                        x-on:error="loaded = true"
-                                        :class="loaded ? 'opacity-100' : 'opacity-0'"
                                         class="w-full h-full object-cover group-hover:scale-105 transition duration-300 rh-gpu"
                                     >
                                 </template>
@@ -225,23 +221,23 @@
                     <div>
                         <div class="flex items-center justify-between mb-3">
                             <h2 class="text-sm font-extrabold text-slate-800" x-text="floorName"></h2>
-                            <span class="text-xs text-slate-500">Klik meja terisi untuk pelunasan atau pengosongan meja</span>
+                            <span class="text-xs text-slate-500">Klik meja untuk melihat atau melunasi pesanan aktif</span>
                         </div>
                         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
                             <template x-for="tbl in tablesByFloor(floorName)" :key="tbl.id">
                                 <div
                                     @click="openTableDrawer(tbl)"
                                     class="rounded-2xl border p-4 cursor-pointer transition hover:shadow-md"
-                                    :class="tbl.status === 'occupied' ? 'bg-orange-50/70 border-orange-300' : 'bg-white border-slate-200'"
+                                    :class="tbl.active_count > 0 ? 'bg-orange-50/70 border-orange-300' : 'bg-white border-slate-200'"
                                 >
                                     <div class="flex items-center justify-between">
                                         <span class="text-lg font-extrabold text-slate-900 tabular-nums" x-text="'Meja ' + tbl.table_number"></span>
                                         <span class="px-2 py-0.5 rounded-full text-[10px] font-bold"
-                                              :class="tbl.status === 'occupied' ? 'bg-orange-600 text-white' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'"
-                                              x-text="tbl.status === 'occupied' ? 'Terisi' : 'Kosong'"></span>
+                                              :class="tbl.unpaid_total > 0 ? 'bg-amber-500 text-white' : (tbl.active_count > 0 ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-600')"
+                                              x-text="tbl.unpaid_total > 0 ? 'Tagihan' : (tbl.active_count > 0 ? 'Order Aktif' : 'Normal')"></span>
                                     </div>
                                     <p class="text-xs text-slate-500 mt-1" x-text="'Kapasitas ' + tbl.capacity + ' org'"></p>
-                                    <div class="mt-3 pt-2.5 border-t" :class="tbl.status === 'occupied' ? 'border-orange-200' : 'border-slate-100'">
+                                    <div class="mt-3 pt-2.5 border-t" :class="tbl.active_count > 0 ? 'border-orange-200' : 'border-slate-100'">
                                         <template x-if="tbl.unpaid_total > 0">
                                             <div class="flex items-center justify-between text-xs">
                                                 <span class="font-semibold text-amber-800">Belum Bayar</span>
@@ -252,7 +248,7 @@
                                             <p class="text-xs font-semibold text-emerald-700" x-text="tbl.active_count + ' order lunas aktif'"></p>
                                         </template>
                                         <template x-if="tbl.active_count === 0">
-                                            <p class="text-xs text-slate-400">Siap menerima tamu</p>
+                                            <p class="text-xs text-slate-400">Tidak ada order aktif</p>
                                         </template>
                                     </div>
                                 </div>
@@ -291,7 +287,7 @@
                                         <p class="text-[11px] text-slate-400 tabular-nums" x-text="ord.time_label + ' WIB'"></p>
                                     </td>
                                     <td class="px-4 py-3">
-                                        <p class="font-semibold text-slate-800" x-text="ord.order_type === 'dine_in' ? ('Meja ' + (ord.table_number || '-')) : ('Takeaway ' + (ord.takeaway_number || ''))"></p>
+                                        <p class="font-semibold text-slate-800" x-text="ord.service_label"></p>
                                         <p class="text-[11px] text-slate-500" x-text="ord.customer_name"></p>
                                     </td>
                                     <td class="px-4 py-3 font-bold text-slate-900 tabular-nums" x-text="formatRp(ord.total_amount)"></td>
@@ -368,17 +364,28 @@
                         >Bawa Pulang (Takeaway)</button>
                     </div>
 
-                    <div class="grid grid-cols-2 gap-2">
-                        <div x-show="orderType === 'dine_in'">
-                            <label class="block text-[11px] font-semibold text-slate-500 mb-1">Pilih Meja</label>
-                            <select x-model="tableId" class="w-full rounded-xl border border-slate-200 px-2.5 py-2 text-xs font-semibold bg-white focus:outline-none focus:border-orange-500">
-                                <option value="">-- Pilih Meja --</option>
-                                <template x-for="t in tables" :key="t.id">
-                                    <option :value="t.id" x-text="'Meja ' + t.table_number + ' (' + t.floor + ')'"></option>
-                                </template>
-                            </select>
+                    <div class="space-y-2.5">
+                        <div x-show="orderType === 'dine_in'" class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block text-[11px] font-semibold text-slate-500 mb-1">Meja / Penanda</label>
+                                <select x-model="tableId" class="w-full rounded-xl border border-slate-200 px-2.5 py-2 text-xs font-semibold bg-white focus:outline-none focus:border-orange-500">
+                                    <option value="">Pakai Penanda (McD)</option>
+                                    <template x-for="t in tables" :key="t.id">
+                                        <option :value="t.id" x-text="'Meja ' + t.table_number + ' (' + t.floor + ')'"></option>
+                                    </template>
+                                </select>
+                            </div>
+                            <div x-show="!tableId">
+                                <label class="block text-[11px] font-semibold text-slate-500 mb-1">No. Penanda Meja</label>
+                                <input type="text" x-model="markerNumber" placeholder="Mis. 12" class="w-full rounded-xl border border-orange-300 bg-orange-50/40 px-3 py-2 text-xs font-bold text-slate-900 focus:outline-none focus:border-orange-500">
+                            </div>
+                            <div x-show="tableId">
+                                <label class="block text-[11px] font-semibold text-slate-500 mb-1">Nama Pelanggan</label>
+                                <input type="text" x-model="customerName" placeholder="Pelanggan Umum" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs focus:outline-none focus:border-orange-500">
+                            </div>
                         </div>
-                        <div :class="orderType === 'takeaway' ? 'col-span-2' : ''">
+
+                        <div x-show="orderType === 'takeaway' || (orderType === 'dine_in' && !tableId)">
                             <label class="block text-[11px] font-semibold text-slate-500 mb-1">Nama Pelanggan</label>
                             <input type="text" x-model="customerName" placeholder="Pelanggan Umum" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs focus:outline-none focus:border-orange-500">
                         </div>
@@ -498,7 +505,7 @@
                                 <div class="flex items-center gap-1.5">
                                     <span class="text-xs font-extrabold text-slate-900 tabular-nums" x-text="bill.order_number"></span>
                                     <span class="px-2 py-0.5 rounded-full bg-white border border-amber-200 text-[10px] font-bold text-amber-800"
-                                          x-text="bill.order_type === 'dine_in' ? ('Meja ' + (bill.table_number || '-')) : ('Takeaway ' + (bill.takeaway_number || ''))"></span>
+                                          x-text="bill.service_label"></span>
                                 </div>
                                 <p class="text-xs font-semibold text-slate-700 mt-0.5" x-text="bill.customer_name + ' • ' + bill.time_label"></p>
                             </div>
@@ -685,12 +692,12 @@
                     ></button>
                 </template>
 
-                <template x-if="activeTable?.status === 'occupied' && (activeTable?.unpaid_total || 0) === 0">
+                <template x-if="(activeTable?.active_count || 0) > 0 && (activeTable?.unpaid_total || 0) === 0">
                     <button
                         type="button"
                         @click="releaseTableNow(activeTable.id)"
                         class="flex-1 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-slate-800 cursor-pointer"
-                    >Kosongkan Meja</button>
+                    >Selesaikan Order Meja</button>
                 </template>
             </div>
         </div>
@@ -717,6 +724,7 @@ function posTerminalApp() {
         // POS Cart & Order Form
         orderType: 'dine_in',
         tableId: '',
+        markerNumber: '',
         customerName: 'Pelanggan Umum',
         paymentStatus: 'paid',
         paymentMethod: 'cash',
@@ -875,8 +883,8 @@ function posTerminalApp() {
 
         async submitPosOrder() {
             this.checkoutError = '';
-            if (this.orderType === 'dine_in' && !this.tableId) {
-                this.checkoutError = 'Pilih nomor meja terlebih dahulu.';
+            if (this.orderType === 'dine_in' && !this.tableId && !this.markerNumber.trim()) {
+                this.checkoutError = 'Pilih nomor meja atau isi nomor penanda (ala McD).';
                 return;
             }
             if (this.paymentStatus === 'paid' && this.paymentMethod === 'cash' && this.cashReceived > 0 && this.cashChange < 0) {
@@ -894,7 +902,8 @@ function posTerminalApp() {
                     },
                     body: JSON.stringify({
                         order_type: this.orderType,
-                        table_id: this.orderType === 'dine_in' ? Number(this.tableId) : null,
+                        table_id: this.orderType === 'dine_in' && this.tableId ? Number(this.tableId) : null,
+                        marker_number: this.orderType === 'dine_in' && !this.tableId ? this.markerNumber.trim() : null,
                         customer_name: this.customerName.trim() || 'Pelanggan Umum',
                         payment_method: this.paymentMethod,
                         payment_status: this.paymentStatus,
@@ -913,6 +922,7 @@ function posTerminalApp() {
                 }
                 this.cart = [];
                 this.cashReceived = 0;
+                this.markerNumber = '';
                 this.toastMessage = 'Order ' + data.order_number + ' berhasil dikirim ke dapur.';
                 this.lastReceiptUrl = data.receipt_url || '';
                 this.lastKdsPrintUrl = data.kds_print_url || '';

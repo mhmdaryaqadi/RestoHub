@@ -29,7 +29,7 @@
             <h1 class="text-base font-extrabold text-stone-900 tabular-nums">{{ $order->order_number }}</h1>
         </div>
         <span class="px-3 py-1 rounded-full bg-orange-50 border border-orange-200 text-xs font-extrabold text-orange-800 tabular-nums">
-            {{ $order->order_type === 'dine_in' ? 'Meja ' . ($order->table?->table_number ?? '-') : 'Takeaway' }}
+            {{ $order->service_label }}
         </span>
     </header>
 

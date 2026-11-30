@@ -48,4 +48,23 @@ class Order extends Model
     {
         return $this->hasMany(OrderItem::class);
     }
+
+    public function getServiceLabelAttribute(): string
+    {
+        if ($this->order_type === 'dine_in') {
+            if ($this->table_id) {
+                return 'Meja ' . ($this->table?->table_number ?? '-');
+            }
+
+            if ($this->takeaway_number) {
+                $marker = preg_replace('/^[Pp]-?/', '', trim((string) $this->takeaway_number));
+
+                return 'Penanda #' . $marker;
+            }
+
+            return 'Dine-In Kasir';
+        }
+
+        return 'Takeaway ' . ($this->takeaway_number ?? 'Bungkus');
+    }
 }

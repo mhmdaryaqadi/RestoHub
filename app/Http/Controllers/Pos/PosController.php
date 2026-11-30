@@ -10,6 +10,10 @@ use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\OrderItemModifier;
 use App\Models\Table;
+use BaconQrCode\Renderer\Image\SvgImageBackEnd;
+use BaconQrCode\Renderer\ImageRenderer;
+use BaconQrCode\Renderer\RendererStyle\RendererStyle;
+use BaconQrCode\Writer;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -80,6 +84,7 @@ class PosController extends Controller
         $validated = $request->validate([
             'order_type' => ['required', 'in:dine_in,takeaway'],
             'table_id' => ['nullable', 'integer', 'exists:tables,id'],
+            'marker_number' => ['nullable', 'string', 'max:20'],
             'customer_name' => ['required', 'string', 'max:100'],
             'payment_method' => ['required', 'in:cash,midtrans'],
             'payment_status' => ['required', 'in:paid,unpaid'],
@@ -91,9 +96,13 @@ class PosController extends Controller
             'items.*.kitchen_notes' => ['nullable', 'string', 'max:100'],
         ]);
 
-        if ($validated['order_type'] === 'dine_in' && empty($validated['table_id'])) {
+        $markerClean = isset($validated['marker_number'])
+            ? preg_replace('/^[Pp#\-\s]+/', '', trim((string) $validated['marker_number']))
+            : '';
+
+        if ($validated['order_type'] === 'dine_in' && empty($validated['table_id']) && $markerClean === '') {
             return response()->json([
-                'message' => 'Pilih meja terlebih dahulu untuk pesanan Dine-in.',
+                'message' => 'Pilih nomor meja atau masukkan nomor penanda meja (ala McD) untuk pesanan Dine-in.',
             ], 422);
         }
 
@@ -155,6 +164,8 @@ class PosController extends Controller
                     ->whereDate('created_at', today())
                     ->count() + 1;
                 $takeawayNumber = 'T-' . str_pad((string) $takeawayCountToday, 2, '0', STR_PAD_LEFT);
+            } elseif (empty($validated['table_id']) && $markerClean !== '') {
+                $takeawayNumber = 'P-' . strtoupper($markerClean);
             }
 
             $order = Order::create([
@@ -316,18 +327,25 @@ class PosController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => "Meja {$table->table_number} telah dikosongkan.",
+            'message' => "Seluruh pesanan aktif di Meja {$table->table_number} telah ditandai selesai.",
         ]);
     }
 
     /**
-     * Halaman struk pembayaran resmi untuk tamu (80mm / A6 Print).
+     * Halaman struk pembayaran resmi untuk tamu (80mm / A6 Print) beserta QR Tracking opsional.
      */
     public function printReceipt(Order $order): View
     {
         $order->load(['table', 'items.menu', 'items.modifiers']);
+        $trackingUrl = route('customer.tracking', $order);
 
-        return view('pos.receipt-print', compact('order'));
+        $renderer = new ImageRenderer(
+            new RendererStyle(128, 1),
+            new SvgImageBackEnd()
+        );
+        $trackingQrSvg = (new Writer($renderer))->writeString($trackingUrl);
+
+        return view('pos.receipt-print', compact('order', 'trackingUrl', 'trackingQrSvg'));
     }
 
     /**
@@ -387,7 +405,7 @@ class PosController extends Controller
             ->sum('total_amount');
 
         $readyCount = $activeOrders->where('order_status', 'ready')->count();
-        $occupiedCount = $tables->where('status', 'occupied')->count();
+        $activeTablesCount = collect($mappedTables)->where('active_count', '>', 0)->count();
 
         return [
             'tables' => $mappedTables,
@@ -396,7 +414,7 @@ class PosController extends Controller
             'stats' => [
                 'today_revenue' => $todayPaidRevenue,
                 'unpaid_count' => count($unpaidBills),
-                'occupied_tables' => $occupiedCount,
+                'occupied_tables' => $activeTablesCount,
                 'total_tables' => $tables->count(),
                 'ready_count' => $readyCount,
             ],
@@ -409,6 +427,7 @@ class PosController extends Controller
             'id' => $order->id,
             'order_number' => $order->order_number,
             'order_type' => $order->order_type,
+            'service_label' => $order->service_label,
             'table_id' => $order->table_id,
             'table_number' => $order->table?->table_number,
             'floor' => $order->table?->floor,

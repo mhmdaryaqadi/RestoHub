@@ -32,7 +32,14 @@ class StatsOverview extends BaseWidget
         $activeKitchen = Order::whereIn('order_status', ['received', 'cooking', 'ready'])
             ->whereDate('created_at', today())
             ->count();
-        $occupiedTables = Table::where('status', 'occupied')->count();
+        $activeTablesCount = Order::whereNotNull('table_id')
+            ->whereIn('order_status', ['pending', 'received', 'cooking', 'ready'])
+            ->distinct('table_id')
+            ->count('table_id');
+        $unpaidBills = Order::where('payment_status', 'unpaid')
+            ->where('order_status', '!=', 'cancelled')
+            ->whereDate('created_at', today())
+            ->count();
         $totalTables = Table::count();
         $availableMenus = Menu::where('is_available', true)->count();
 
@@ -45,10 +52,10 @@ class StatsOverview extends BaseWidget
                 ->description('Antrean aktif di dapur: ' . $activeKitchen)
                 ->descriptionIcon('heroicon-m-shopping-bag')
                 ->color('primary'),
-            Stat::make('Okupansi Meja', $occupiedTables . ' / ' . $totalTables)
-                ->description(($totalTables - $occupiedTables) . ' meja tersedia')
+            Stat::make('Meja Order Aktif', $activeTablesCount . ' / ' . $totalTables)
+                ->description('Tagihan belum bayar: ' . $unpaidBills)
                 ->descriptionIcon('heroicon-m-table-cells')
-                ->color($occupiedTables > 0 ? 'warning' : 'gray'),
+                ->color($unpaidBills > 0 ? 'warning' : 'gray'),
             Stat::make('Menu Tersedia', $availableMenus . ' / ' . Menu::count())
                 ->description('Sinkron ke katalog QR')
                 ->descriptionIcon('heroicon-m-squares-2x2')

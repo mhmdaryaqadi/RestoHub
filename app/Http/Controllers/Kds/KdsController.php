@@ -214,6 +214,7 @@ class KdsController extends Controller
                 'id' => $order->id,
                 'order_number' => $order->order_number,
                 'order_type' => $order->order_type,
+                'service_label' => strtoupper($order->service_label),
                 'table_number' => $order->table?->table_number,
                 'floor' => $order->table?->floor ?? 'Takeaway',
                 'takeaway_number' => $order->takeaway_number,
