@@ -17,6 +17,23 @@
 
 ## 2. Fitur Utama Sistem
 
+RestoHub memisahkan ruang kerja setiap pengguna sesuai operasional restoran nyata:
+
+- **Aplikasi Pemesanan Pelanggan (`/order`, `/checkout`, `/track/{order}`):**
+  - Pindai kode QR meja langsung membuka buku menu tanpa perlu unduh aplikasi atau membuat akun.
+  - Kustomisasi varian menu (tingkat pedas, pilihan topping, kadar gula/es) beserta catatan khusus dapur.
+  - Perhitungan otomatis Pajak Restoran (PB1 10%) serta halaman pelacakan progres masak secara langsung.
+- **Terminal Kasir POS (`/pos`):**
+  - Input pesanan *walk-in* (*Dine-In* dengan nomor meja atau **Nomor Penanda ala McD**, serta *Takeaway*).
+  - Monitor tagihan aktif per meja dan antrean **Tagihan Masuk** dari pelanggan QR yang memilih bayar di kasir.
+  - Kalkulator uang tunai/kembalian serta cetak **Struk Pembayaran Resmi** lengkap dengan QR Code pelacakan opsional.
+- **Layar Dapur KDS (`/kds`):**
+  - Antarmuka *Dark Mode* khusus juru masak tanpa menampilkan nominal harga agar fokus pada produksi.
+  - Rekap agregat porsi aktif (*All-Day Count*), indikator timer SLA berwarna, sorotan catatan khusus dapur, notifikasi suara saat antrean baru masuk, serta cetak tiket dapur termal.
+  - Pesanan pelanggan hanya muncul setelah pembayaran dikonfirmasi oleh kasir atau Midtrans.
+- **Panel Admin Back-Office (`/admin`):**
+  - Manajemen penuh Kategori Menu, Daftar Menu & Stok, Grup Varian/Topping, Meja & Cetak Table Tent QR, Riwayat Transaksi, serta Akun Staf.
+  - Dasbor analitik operasional berisi ringkasan harian, grafik omzet 7 hari terakhir, dan tabel 5 menu terlaris.
 
 
 ---
