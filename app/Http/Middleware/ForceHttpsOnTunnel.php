@@ -19,6 +19,10 @@ class ForceHttpsOnTunnel
 
         if ($request->header('x-forwarded-proto') === 'https' || ! $isLocal) {
             URL::forceScheme('https');
+
+            if ($forwardedHost = $request->header('x-forwarded-host')) {
+                URL::forceRootUrl('https://' . $forwardedHost);
+            }
         }
 
         return $next($request);

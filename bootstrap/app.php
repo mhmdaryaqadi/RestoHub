@@ -16,7 +16,9 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->redirectGuestsTo('/admin/login');
         $middleware->trustProxies(at: '*');
-        $middleware->prepend(ForceHttpsOnTunnel::class);
+        $middleware->web(prepend: [
+            ForceHttpsOnTunnel::class,
+        ]);
         $middleware->validateCsrfTokens(except: [
             'midtrans/callback',
         ]);
