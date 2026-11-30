@@ -82,7 +82,15 @@ Terdapat pembatasan akses yang diterapkan melalui *middleware* `CheckRole` dan `
 ---
 
 ## 6. Alur Operasional Penggunaan
-
+1. **Pemesanan Mandiri Melalui QR Meja:**
+   - Pelanggan memindai stiker QR Code meja (contoh: `/order?table=08`), memilih menu beserta varian dan catatan dapur, lalu melakukan *checkout*.
+   - Jika memilih **Bayar di Kasir**, pesanan berstatus *Menunggu Konfirmasi Kasir* dan belum tampil di layar dapur.
+   - Setelah kasir melunasi tagihan di tab **Tagihan Masuk** (`/pos`), pesanan otomatis masuk ke layar KDS dapur dan halaman pelacakan pelanggan mulai menampilkan progres masak.
+2. **Pemesanan Langsung di Konter Kasir (Dine-In Penanda / Takeaway):**
+   - Kasir menginput pesanan di `/pos`. Untuk layanan *Dine-In* bagi tamu yang belum duduk di meja tertentu, kasir cukup memasukkan **Nomor Penanda fisik (ala McD)** yang diserahkan kepada tamu.
+   - Kasir mencetak struk pembayaran resmi yang dilengkapi QR Code opsional agar tamu dapat memantau status pesanan dari ponsel.
+3. **Produksi Dapur di KDS (`/kds`):**
+   - Tim dapur menekan tombol **MULAI MASAK** → **SIAP SAJI** → **SELESAI DIANTAR** sesuai nomor meja atau nomor penanda pada tiket kerja.
 
 
 ---
