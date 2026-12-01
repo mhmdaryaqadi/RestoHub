@@ -60,6 +60,45 @@ Basis data dirancang menggunakan 10 tabel relasional yang telah dinormalisasi (3
 
 ## 4. Panduan Instalasi & Konfigurasi Lokal
 
+### Prasyarat Perangkat
+- Windows 10 / 11 dengan **Laragon** (PHP 8.2+, Composer, MySQL)
+- **Node.js** (v18+) dan **Git**
+
+### Langkah Pemasangan
+1. **Clone repositori dan masuk ke folder proyek:**
+   ```bash
+   git clone https://github.com/mhmdaryaqadi/RestoHub.git
+   cd RestoHub
+   ```
+2. **Pasang dependensi PHP dan aset frontend:**
+   ```bash
+   composer install
+   npm install
+   npm run build
+   ```
+3. **Siapkan berkas `.env` dan buat database kosong bernama `restohub` di MySQL Laragon:**
+   ```bash
+   copy .env.example .env
+   php artisan key:generate
+   ```
+   Sesuaikan pengaturan database di `.env`:
+   ```env
+   DB_CONNECTION=mysql
+   DB_HOST=127.0.0.1
+   DB_PORT=3306
+   DB_DATABASE=restohub
+   DB_USERNAME=root
+   DB_PASSWORD=
+   ```
+4. **Hubungkan storage dan jalankan migrasi beserta seeder:**
+   ```bash
+   php artisan storage:link
+   php artisan migrate:fresh --seed
+   ```
+5. **Jalankan server lokal (agar dapat diakses ponsel dalam satu Wi-Fi):**
+   ```bash
+   php artisan serve --host=0.0.0.0 --port=8000
+   ```
 
 
 ---
