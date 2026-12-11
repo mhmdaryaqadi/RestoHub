@@ -192,6 +192,11 @@
                                           :class="menu.is_available ? 'bg-white/95 text-orange-700' : 'bg-slate-900 text-white'"
                                           x-text="menu.badge"></span>
                                 </template>
+                                <span
+                                    class="absolute bottom-2 right-2 px-2 py-0.5 rounded-lg text-[10px] font-bold shadow-xs z-10 tabular-nums"
+                                    :class="!menu.is_available || (menu.stock !== null && menu.stock <= 0) ? 'bg-rose-600 text-white' : (menu.stock !== null && menu.stock <= 10 ? 'bg-amber-400 text-slate-950' : 'bg-slate-900/80 text-white')"
+                                    x-text="!menu.is_available || (menu.stock !== null && menu.stock <= 0) ? 'Habis' : (menu.stock === null ? 'Stok: ∞' : ('Stok: ' + menu.stock))"
+                                ></span>
                             </div>
                             <div class="p-3 flex-1 w-full flex flex-col justify-between">
                                 <div>
@@ -760,6 +765,16 @@ function posTerminalApp() {
                 this.unpaidBills = data.unpaid_bills || [];
                 this.recentOrders = data.recent_orders || [];
                 this.stats = data.stats || {};
+                if (data.menu_stocks && data.menu_availabilities) {
+                    this.menus.forEach(m => {
+                        if (Object.prototype.hasOwnProperty.call(data.menu_stocks, m.id)) {
+                            m.stock = data.menu_stocks[m.id];
+                        }
+                        if (Object.prototype.hasOwnProperty.call(data.menu_availabilities, m.id)) {
+                            m.is_available = Boolean(data.menu_availabilities[m.id]);
+                        }
+                    });
+                }
                 if (this.activeTable) {
                     const updated = this.tables.find(t => t.id === this.activeTable.id);
                     if (updated) this.activeTable = updated;

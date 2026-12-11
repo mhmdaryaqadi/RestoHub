@@ -25,6 +25,9 @@
                 <a href="{{ url('/admin/menus/create') }}" style="display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.625rem 1rem; border-radius: 0.875rem; background: #FFFFFF; color: #1C1917; font-size: 0.75rem; font-weight: 800; text-decoration: none;">
                     <span>+ Tambah Menu</span>
                 </a>
+                <a href="{{ route('admin.reports.export') }}" style="display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.625rem 1rem; border-radius: 0.875rem; background: rgba(16, 185, 129, 0.22); border: 1px solid rgba(16, 185, 129, 0.45); color: #6EE7B7; font-size: 0.75rem; font-weight: 800; text-decoration: none;">
+                    <span>Ekspor Rekap Excel</span>
+                </a>
             </div>
         </div>
     </div>

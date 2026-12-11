@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\ReportExportController;
 use App\Http\Controllers\Admin\TableQrController;
 use App\Http\Controllers\Customer\MenuCatalogController;
 use App\Http\Controllers\Customer\OrderController;
@@ -44,7 +45,8 @@ Route::middleware(['auth', 'role:admin,cashier,kitchen'])->group(function () {
     Route::get('/kds/orders/{order}/print', [KdsController::class, 'printTicket'])->name('kds.orders.print');
 });
 
-// Admin QR Generator
+// Admin QR Generator & Ekspor Rekap Excel
 Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::get('/admin/tables/{table}/qr', [TableQrController::class, 'show'])->name('admin.tables.qr');
+    Route::get('/admin/reports/export', [ReportExportController::class, 'export'])->name('admin.reports.export');
 });

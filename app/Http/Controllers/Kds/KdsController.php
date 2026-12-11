@@ -56,7 +56,15 @@ class KdsController extends Controller
             } elseif ($action === 'ready') {
                 $order->update(['order_status' => 'ready']);
             } elseif (in_array($action, ['completed', 'cancelled'], true)) {
+                $wasCancelled = $order->order_status === 'cancelled';
                 $order->update(['order_status' => $action]);
+
+                if ($action === 'cancelled' && ! $wasCancelled) {
+                    $order->loadMissing('items.menu');
+                    foreach ($order->items as $orderItem) {
+                        $orderItem->menu?->restoreStock((int) $orderItem->quantity);
+                    }
+                }
 
                 // Bebaskan meja jika tidak ada pesanan aktif lain di meja tersebut
                 if ($order->table_id) {

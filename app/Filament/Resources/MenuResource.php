@@ -40,6 +40,13 @@ class MenuResource extends Resource
                             ->numeric()
                             ->prefix('Rp')
                             ->default(0),
+                        Forms\Components\TextInput::make('stock')
+                            ->label('Stok Porsi')
+                            ->numeric()
+                            ->minValue(0)
+                            ->nullable()
+                            ->placeholder('Kosongkan = Unlimited')
+                            ->helperText('Kosongkan jika stok tidak dibatasi; isi 0 jika habis.'),
                         Forms\Components\TextInput::make('badge')
                             ->label('Badge / Label')
                             ->placeholder('Contoh: Pedas, Favorit')
@@ -88,6 +95,17 @@ class MenuResource extends Resource
                 Tables\Columns\TextColumn::make('base_price')
                     ->label('Harga')
                     ->money('IDR', locale: 'id')
+                    ->sortable(),
+                Tables\Columns\TextColumn::make('stock')
+                    ->label('Stok')
+                    ->badge()
+                    ->formatStateUsing(fn ($state): string => $state === null ? 'Unlimited' : ($state . ' porsi'))
+                    ->color(fn ($state): string => match (true) {
+                        $state === null => 'gray',
+                        (int) $state <= 0 => 'danger',
+                        (int) $state <= 10 => 'warning',
+                        default => 'success',
+                    })
                     ->sortable(),
                 Tables\Columns\TextColumn::make('badge')
                     ->label('Badge')

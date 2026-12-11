@@ -53,7 +53,9 @@ class Order extends Model
     {
         if ($this->order_type === 'dine_in') {
             if ($this->table_id) {
-                return 'Meja ' . ($this->table?->table_number ?? '-');
+                $table = $this->getRelationValue('table');
+
+                return 'Meja ' . ($table?->table_number ?? '-');
             }
 
             if ($this->takeaway_number) {

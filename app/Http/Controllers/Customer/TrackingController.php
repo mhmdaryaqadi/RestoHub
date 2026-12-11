@@ -6,18 +6,23 @@ use App\Http\Controllers\Controller;
 use App\Http\Controllers\MidtransController;
 use App\Models\Order;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class TrackingController extends Controller
 {
     /**
-     * Menampilkan halaman Live Order Tracking pelanggan (Wireframe Hal 4).
+     * Menampilkan halaman Live Order Tracking pelanggan.
      */
-    public function show(Order $order): View
+    public function show(Request $request, Order $order): View
     {
         $order->load(['table', 'items.menu', 'items.modifiers']);
 
-        session(['last_order_number' => $order->order_number]);
+        $receiptOnly = $request->query('from') === 'receipt' || is_null($order->table_id);
+
+        if (! $receiptOnly) {
+            session(['last_order_number' => $order->order_number]);
+        }
 
         $midtransConfigured = MidtransController::isSandboxConfigured();
         $midtransClientKey = config('services.midtrans.client_key');
@@ -28,6 +33,7 @@ class TrackingController extends Controller
 
         return view('customer.tracking', compact(
             'order',
+            'receiptOnly',
             'midtransConfigured',
             'midtransClientKey',
             'snapJsUrl',

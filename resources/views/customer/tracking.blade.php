@@ -198,7 +198,7 @@
             </div>
         </section>
 
-        @if ($order->table)
+        @if ($order->table && ! ($receiptOnly ?? false))
             <a
                 href="{{ route('customer.catalog', ['token' => $order->table->qr_token]) }}"
                 data-rh-nav
@@ -209,14 +209,16 @@
         @endif
     </div>
 
-    {{-- Symmetrical 3-Column Bottom Navigation --}}
-    @include('customer.partials.bottom-nav', [
-        'active' => 'tracking',
-        'catalogUrl' => $order->table ? route('customer.catalog', ['token' => $order->table->qr_token]) : url('/order'),
-        'summaryUrl' => route('customer.summary'),
-        'trackingUrl' => route('customer.tracking', $order),
-        'alpineCartQty' => 'cartCount',
-    ])
+    @if (! ($receiptOnly ?? false))
+        {{-- Symmetrical 3-Column Bottom Navigation --}}
+        @include('customer.partials.bottom-nav', [
+            'active' => 'tracking',
+            'catalogUrl' => $order->table ? route('customer.catalog', ['token' => $order->table->qr_token]) : url('/order'),
+            'summaryUrl' => route('customer.summary'),
+            'trackingUrl' => route('customer.tracking', $order),
+            'alpineCartQty' => 'cartCount',
+        ])
+    @endif
 </div>
 
 <script>

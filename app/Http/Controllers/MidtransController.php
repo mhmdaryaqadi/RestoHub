@@ -60,9 +60,7 @@ class MidtransController extends Controller
             ],
         ];
 
-        $response = Http::withBasicAuth(config('services.midtrans.server_key'), '')
-            ->acceptJson()
-            ->post(self::snapBaseUrl(), $payload);
+        $response = self::httpClient()->post(self::snapBaseUrl(), $payload);
 
         if ($response->successful() && $response->json('token')) {
             $token = $response->json('token');
@@ -139,8 +137,7 @@ class MidtransController extends Controller
         }
 
         if (self::isSandboxConfigured()) {
-            $response = Http::withBasicAuth(config('services.midtrans.server_key'), '')
-                ->acceptJson()
+            $response = self::httpClient()
                 ->get(self::apiBaseUrl() . '/' . $order->order_number . '/status');
 
             if ($response->successful()) {
@@ -195,5 +192,18 @@ class MidtransController extends Controller
                 'midtrans_transaction_id' => $txId,
             ]);
         }
+    }
+
+    private static function httpClient()
+    {
+        $client = Http::withBasicAuth(config('services.midtrans.server_key'), '')
+            ->acceptJson()
+            ->timeout(15);
+
+        if (app()->environment('local')) {
+            $client->withoutVerifying();
+        }
+
+        return $client;
     }
 }

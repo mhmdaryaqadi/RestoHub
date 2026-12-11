@@ -69,14 +69,16 @@ class OrderController extends Controller
             $preparedItems = [];
 
             foreach ($validated['items'] as $line) {
-                $menu = Menu::findOrFail($line['menu_id']);
+                $menu = Menu::whereKey($line['menu_id'])->lockForUpdate()->firstOrFail();
+                $qty = (int) $line['quantity'];
 
-                if (! $menu->is_available) {
+                if (! $menu->hasSufficientStock($qty)) {
                     DB::rollBack();
+                    $msg = ($menu->stock !== null && $menu->stock > 0)
+                        ? "Stok \"{$menu->name}\" tersisa {$menu->stock} porsi."
+                        : "Menu \"{$menu->name}\" baru saja habis. Silakan hapus atau ganti menu lain.";
 
-                    return response()->json([
-                        'message' => "Menu \"{$menu->name}\" baru saja habis. Silakan hapus atau ganti menu lain.",
-                    ], 422);
+                    return response()->json(['message' => $msg], 422);
                 }
 
                 $optionIds = $line['option_ids'] ?? [];
@@ -141,6 +143,8 @@ class OrderController extends Controller
                         'extra_price' => (int) $opt->extra_price,
                     ]);
                 }
+
+                $itemData['menu']->decrementStock($itemData['quantity']);
             }
 
             $table->update(['status' => 'occupied']);

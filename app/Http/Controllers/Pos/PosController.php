@@ -41,6 +41,7 @@ class PosController extends Controller
                     'name' => $menu->name,
                     'description' => $menu->description,
                     'base_price' => (int) $menu->base_price,
+                    'stock' => $menu->stock,
                     'badge' => $menu->badge,
                     'is_available' => (bool) $menu->is_available,
                     'image_url' => $menu->image_url,
@@ -113,14 +114,16 @@ class PosController extends Controller
             $preparedItems = [];
 
             foreach ($validated['items'] as $line) {
-                $menu = Menu::findOrFail($line['menu_id']);
+                $menu = Menu::whereKey($line['menu_id'])->lockForUpdate()->firstOrFail();
+                $quantity = (int) $line['quantity'];
 
-                if (! $menu->is_available) {
+                if (! $menu->hasSufficientStock($quantity)) {
                     DB::rollBack();
+                    $msg = ($menu->stock !== null && $menu->stock > 0)
+                        ? "Stok \"{$menu->name}\" tersisa {$menu->stock} porsi."
+                        : "Menu \"{$menu->name}\" sedang tidak tersedia / habis.";
 
-                    return response()->json([
-                        'message' => "Menu \"{$menu->name}\" sedang tidak tersedia / habis.",
-                    ], 422);
+                    return response()->json(['message' => $msg], 422);
                 }
 
                 $optionIds = $line['option_ids'] ?? [];
@@ -204,6 +207,8 @@ class PosController extends Controller
                         'extra_price' => (int) $option->extra_price,
                     ]);
                 }
+
+                $itemData['menu']->decrementStock($itemData['quantity']);
             }
 
             if ($order->table_id) {
@@ -337,7 +342,7 @@ class PosController extends Controller
     public function printReceipt(Order $order): View
     {
         $order->load(['table', 'items.menu', 'items.modifiers']);
-        $trackingUrl = route('customer.tracking', $order);
+        $trackingUrl = route('customer.tracking', ['order' => $order, 'from' => 'receipt']);
 
         $renderer = new ImageRenderer(
             new RendererStyle(128, 1),
@@ -411,6 +416,8 @@ class PosController extends Controller
             'tables' => $mappedTables,
             'unpaid_bills' => $unpaidBills,
             'recent_orders' => $recentOrders,
+            'menu_stocks' => Menu::pluck('stock', 'id')->toArray(),
+            'menu_availabilities' => Menu::pluck('is_available', 'id')->map(fn ($v) => (bool) $v)->toArray(),
             'stats' => [
                 'today_revenue' => $todayPaidRevenue,
                 'unpaid_count' => count($unpaidBills),

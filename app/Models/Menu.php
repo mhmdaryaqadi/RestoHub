@@ -18,6 +18,7 @@ class Menu extends Model
         'name',
         'description',
         'base_price',
+        'stock',
         'image',
         'badge',
         'is_available',
@@ -27,8 +28,49 @@ class Menu extends Model
     {
         return [
             'base_price' => 'integer',
+            'stock' => 'integer',
             'is_available' => 'boolean',
         ];
+    }
+
+    public function hasSufficientStock(int $qty): bool
+    {
+        if (! $this->is_available) {
+            return false;
+        }
+
+        if ($this->stock === null) {
+            return true;
+        }
+
+        return $this->stock >= $qty;
+    }
+
+    public function decrementStock(int $qty): void
+    {
+        if ($this->stock === null) {
+            return;
+        }
+
+        $nextStock = max(0, $this->stock - $qty);
+        $this->update([
+            'stock' => $nextStock,
+            'is_available' => $nextStock > 0 ? $this->is_available : false,
+        ]);
+    }
+
+    public function restoreStock(int $qty): void
+    {
+        if ($this->stock === null) {
+            return;
+        }
+
+        $wasZero = $this->stock <= 0;
+        $nextStock = $this->stock + max(0, $qty);
+        $this->update([
+            'stock' => $nextStock,
+            'is_available' => ($wasZero && $nextStock > 0) ? true : $this->is_available,
+        ]);
     }
 
     public function getImageUrlAttribute(): ?string
