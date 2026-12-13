@@ -298,6 +298,10 @@ function trackingApp(config) {
         async pollStatus() {
             this.isPolling = true;
             try {
+                if (this.paymentMethod === 'midtrans' && this.paymentStatus === 'unpaid' && this.snapToken) {
+                    await this.checkOrSimulatePayment();
+                    return;
+                }
                 const res = await fetch(this.statusUrl, { headers: { 'Accept': 'application/json' } });
                 if (!res.ok) return;
                 const data = await res.json();
