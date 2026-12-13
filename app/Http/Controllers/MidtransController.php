@@ -58,6 +58,9 @@ class MidtransController extends Controller
             'customer_details' => [
                 'first_name' => $order->customer_name,
             ],
+            'callbacks' => [
+                'finish' => route('customer.tracking', $order),
+            ],
         ];
 
         $response = self::httpClient()->post(self::snapBaseUrl(), $payload);
@@ -113,7 +116,7 @@ class MidtransController extends Controller
             return response()->json(['message' => 'Order not found'], 404);
         }
 
-        $this->applyMidtransStatus(
+        self::applyMidtransStatus(
             $order,
             (string) $request->input('transaction_status'),
             $request->input('transaction_id'),
@@ -137,17 +140,7 @@ class MidtransController extends Controller
         }
 
         if (self::isSandboxConfigured()) {
-            $response = self::httpClient()
-                ->get(self::apiBaseUrl() . '/' . $order->order_number . '/status');
-
-            if ($response->successful()) {
-                $this->applyMidtransStatus(
-                    $order,
-                    (string) $response->json('transaction_status'),
-                    $response->json('transaction_id'),
-                    $response->json('payment_type')
-                );
-            }
+            self::syncOrderStatus($order);
         } elseif ($request->boolean('simulate')) {
             $order->update([
                 'payment_status' => 'paid',
@@ -167,7 +160,26 @@ class MidtransController extends Controller
         ]);
     }
 
-    private function applyMidtransStatus(
+    public static function syncOrderStatus(Order $order): void
+    {
+        if (! self::isSandboxConfigured() || $order->payment_status === 'paid') {
+            return;
+        }
+
+        $response = self::httpClient()
+            ->get(self::apiBaseUrl() . '/' . $order->order_number . '/status');
+
+        if ($response->successful()) {
+            self::applyMidtransStatus(
+                $order,
+                (string) $response->json('transaction_status'),
+                $response->json('transaction_id'),
+                $response->json('payment_type')
+            );
+        }
+    }
+
+    private static function applyMidtransStatus(
         Order $order,
         string $txStatus,
         ?string $txId,

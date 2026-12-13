@@ -16,6 +16,11 @@ class TrackingController extends Controller
      */
     public function show(Request $request, Order $order): View
     {
+        if ($order->payment_method === 'midtrans' && $order->payment_status === 'unpaid' && MidtransController::isSandboxConfigured()) {
+            MidtransController::syncOrderStatus($order);
+            $order->refresh();
+        }
+
         $order->load(['table', 'items.menu', 'items.modifiers']);
 
         $receiptOnly = $request->query('from') === 'receipt' || is_null($order->table_id);
