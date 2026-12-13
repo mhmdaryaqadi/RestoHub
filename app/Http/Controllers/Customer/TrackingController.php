@@ -38,28 +38,57 @@ class TrackingController extends Controller
             }
         }
 
-        $order->load(['table', 'items.menu', 'items.modifiers']);
-
         $receiptOnly = $request->query('from') === 'receipt' || is_null($order->table_id);
 
+        $order->load(['table', 'items.menu', 'items.modifiers']);
+
         if (! $receiptOnly) {
-            session(['last_order_number' => $order->order_number]);
+            $trackedOrders = session('tracked_orders', []);
+            if (! is_array($trackedOrders)) {
+                $trackedOrders = [];
+            }
+            if (! in_array($order->order_number, $trackedOrders, true)) {
+                $trackedOrders[] = $order->order_number;
+            }
+            session([
+                'last_order_number' => $order->order_number,
+                'tracked_orders' => $trackedOrders,
+            ]);
+
+            $orders = Order::with(['table', 'items.menu', 'items.modifiers'])
+                ->whereIn('order_number', $trackedOrders)
+                ->where('table_id', $order->table_id)
+                ->orderBy('id', 'asc')
+                ->get();
+
+            if ($orders->isEmpty()) {
+                $orders = collect([$order]);
+            }
+        } else {
+            $orders = collect([$order]);
         }
 
         $midtransConfigured = MidtransController::isSandboxConfigured();
         $midtransClientKey = config('services.midtrans.client_key');
         $snapJsUrl = MidtransController::snapJsUrl();
-        $simulationQrisSvg = ($order->payment_method === 'midtrans' && $order->payment_status === 'unpaid' && ! $order->snap_token)
-            ? MidtransController::generateSimulationQrisSvg($order)
-            : null;
+        $hasSnapToken = $orders->contains(fn (Order $o) => filled($o->snap_token));
+
+        $simulationQrisSvgs = [];
+        foreach ($orders as $ord) {
+            if ($ord->payment_method === 'midtrans' && $ord->payment_status === 'unpaid' && ! $ord->snap_token) {
+                $simulationQrisSvgs[$ord->id] = MidtransController::generateSimulationQrisSvg($ord);
+            }
+        }
 
         return view('customer.tracking', compact(
             'order',
+            'orders',
             'receiptOnly',
             'midtransConfigured',
             'midtransClientKey',
             'snapJsUrl',
-            'simulationQrisSvg'
+            'hasSnapToken',
+            'simulationQrisSvgs'
         ));
     }
 

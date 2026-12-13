@@ -43,6 +43,10 @@ class MenuCatalogController extends Controller
             ], 404);
         }
 
+        if (session('active_table_id') && (int) session('active_table_id') !== (int) $table->id) {
+            session()->forget(['last_order_number', 'tracked_orders']);
+        }
+
         session([
             'active_table_id' => $table->id,
             'active_table_number' => $table->table_number,

@@ -168,11 +168,20 @@ class OrderController extends Controller
 
             DB::commit();
 
+            $trackedOrders = session('tracked_orders', []);
+            if (! is_array($trackedOrders)) {
+                $trackedOrders = [];
+            }
+            if (! in_array($order->order_number, $trackedOrders, true)) {
+                $trackedOrders[] = $order->order_number;
+            }
+
             session([
                 'active_table_id' => $table->id,
                 'active_table_number' => $table->table_number,
                 'active_table_token' => $table->qr_token,
                 'last_order_number' => $order->order_number,
+                'tracked_orders' => $trackedOrders,
             ]);
 
             return response()->json([
