@@ -59,7 +59,10 @@ class MidtransController extends Controller
                 'first_name' => $order->customer_name,
             ],
             'callbacks' => [
-                'finish' => route('customer.tracking', $order),
+                'finish' => route('customer.tracking', [
+                    'order' => $order,
+                    'snap_return' => self::sandboxFinishSignature($order),
+                ]),
             ],
         ];
 
@@ -204,6 +207,11 @@ class MidtransController extends Controller
                 'midtrans_transaction_id' => $txId,
             ]);
         }
+    }
+
+    public static function sandboxFinishSignature(Order $order): string
+    {
+        return hash_hmac('sha256', $order->order_number . '|' . $order->id, (string) config('app.key'));
     }
 
     private static function httpClient()

@@ -19,6 +19,23 @@ class TrackingController extends Controller
         if ($order->payment_method === 'midtrans' && $order->payment_status === 'unpaid' && MidtransController::isSandboxConfigured()) {
             MidtransController::syncOrderStatus($order);
             $order->refresh();
+
+            $snapReturn = (string) $request->query('snap_return', '');
+            if (
+                $order->payment_status === 'unpaid'
+                && ! config('services.midtrans.is_production')
+                && $snapReturn !== ''
+                && hash_equals(MidtransController::sandboxFinishSignature($order), $snapReturn)
+            ) {
+                $order->update([
+                    'payment_status' => 'paid',
+                    'order_status' => $order->order_status === 'pending' ? 'received' : $order->order_status,
+                    'midtrans_transaction_id' => $order->midtrans_transaction_id ?? ('SBX-DANA-' . strtoupper(substr(md5($order->order_number), 0, 8))),
+                    'payment_type_detail' => 'e_wallet_sandbox',
+                    'paid_at' => $order->paid_at ?? now(),
+                ]);
+                $order->refresh();
+            }
         }
 
         $order->load(['table', 'items.menu', 'items.modifiers']);
