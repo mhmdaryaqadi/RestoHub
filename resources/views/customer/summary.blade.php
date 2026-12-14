@@ -80,8 +80,9 @@
             >
                 {{-- Customer Name Input --}}
                 <div class="bg-white rounded-3xl border border-stone-200 p-4 space-y-2 shadow-xs">
-                    <label class="block text-xs font-extrabold text-stone-800">Nama Pemesan</label>
+                    <label for="rh-customer-name" class="block text-xs font-extrabold text-stone-800">Nama Pemesan</label>
                     <input
+                        id="rh-customer-name"
                         type="text"
                         x-model="customerName"
                         @change="localStorage.setItem(storageNameKey, customerName)"
@@ -124,7 +125,7 @@
 
                             <template x-if="editingNoteIdx === idx">
                                 <div class="flex items-center gap-2">
-                                    <input type="text" x-model="editingNoteText" class="flex-1 rounded-xl border border-stone-200 px-3 py-1.5 text-xs focus:outline-none focus:border-orange-500" placeholder="Catatan dapur...">
+                                    <input type="text" x-model="editingNoteText" aria-label="Catatan dapur" class="flex-1 rounded-xl border border-stone-200 px-3 py-1.5 text-xs focus:outline-none focus:border-orange-500" placeholder="Catatan dapur...">
                                     <button type="button" @click="saveItemNote(idx)" class="px-3 py-1.5 rounded-xl bg-stone-900 text-white text-xs font-bold transition active:scale-95 cursor-pointer">Simpan</button>
                                 </div>
                             </template>
@@ -134,9 +135,9 @@
                                     <span x-text="item.kitchen_notes ? 'Ubah Catatan' : '+ Catatan Dapur'"></span>
                                 </button>
                                 <div class="inline-flex items-center gap-2 bg-stone-100 rounded-xl p-0.5">
-                                    <button type="button" @click="updateQty(idx, -1)" class="w-7 h-7 rounded-lg bg-white text-stone-800 font-bold text-xs shadow-2xs transition active:scale-90 cursor-pointer">-</button>
+                                    <button type="button" @click="updateQty(idx, -1)" aria-label="Kurangi jumlah item" class="w-7 h-7 rounded-lg bg-white text-stone-800 font-bold text-xs shadow-2xs transition active:scale-90 cursor-pointer">-</button>
                                     <span class="w-5 text-center text-xs font-extrabold tabular-nums" x-text="item.quantity"></span>
-                                    <button type="button" @click="updateQty(idx, 1)" class="w-7 h-7 rounded-lg bg-white text-stone-800 font-bold text-xs shadow-2xs transition active:scale-90 cursor-pointer">+</button>
+                                    <button type="button" @click="updateQty(idx, 1)" aria-label="Tambah jumlah item" class="w-7 h-7 rounded-lg bg-white text-stone-800 font-bold text-xs shadow-2xs transition active:scale-90 cursor-pointer">+</button>
                                 </div>
                             </div>
                         </div>

@@ -44,6 +44,7 @@
                 <input
                     type="text"
                     x-model.trim="searchQuery"
+                    aria-label="Cari menu restoran"
                     placeholder="Cari mie, nasi goreng, atau minuman..."
                     class="w-full pl-10 pr-4 py-2 rounded-2xl bg-stone-100 border border-stone-200/80 text-xs font-medium text-stone-900 placeholder-stone-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-400 transition duration-150"
                 >
@@ -97,6 +98,7 @@
                 type="text"
                 x-model="customerNameInput"
                 @keydown.enter="saveGuestName()"
+                aria-label="Nama pemesan"
                 placeholder="Nama Anda (mis. Budi)"
                 class="flex-1 rounded-xl border border-stone-200 px-3 py-2 text-xs font-medium focus:outline-none focus:border-orange-500"
             >
@@ -286,6 +288,7 @@
                 <button
                     type="button"
                     @click="sheetOpen = false"
+                    aria-label="Tutup detail menu"
                     class="absolute top-3 right-3 w-8 h-8 rounded-full bg-white/95 text-stone-800 font-bold text-xs flex items-center justify-center shadow transition active:scale-90 cursor-pointer"
                 >X</button>
             </div>
@@ -324,8 +327,9 @@
                 </template>
 
                 <div>
-                    <label class="block text-xs font-extrabold text-stone-800 mb-1.5">Catatan Khusus Dapur (Opsional)</label>
+                    <label for="rh-kitchen-note" class="block text-xs font-extrabold text-stone-800 mb-1.5">Catatan Khusus Dapur (Opsional)</label>
                     <input
+                        id="rh-kitchen-note"
                         type="text"
                         x-model="sheetNote"
                         maxlength="100"
@@ -337,9 +341,9 @@
 
             <div class="p-4 border-t border-stone-100 bg-[#FAF9F6] flex items-center gap-3">
                 <div class="inline-flex items-center gap-2 bg-white border border-stone-200 rounded-2xl p-1">
-                    <button type="button" @click="sheetQty = Math.max(1, sheetQty - 1)" class="w-9 h-9 rounded-xl hover:bg-stone-100 font-bold text-sm transition active:scale-90 cursor-pointer">-</button>
+                    <button type="button" @click="sheetQty = Math.max(1, sheetQty - 1)" aria-label="Kurangi jumlah" class="w-9 h-9 rounded-xl hover:bg-stone-100 font-bold text-sm transition active:scale-90 cursor-pointer">-</button>
                     <span class="w-6 text-center text-sm font-extrabold tabular-nums" x-text="sheetQty"></span>
-                    <button type="button" @click="sheetQty++" class="w-9 h-9 rounded-xl hover:bg-stone-100 font-bold text-sm transition active:scale-90 cursor-pointer">+</button>
+                    <button type="button" @click="sheetQty++" aria-label="Tambah jumlah" class="w-9 h-9 rounded-xl hover:bg-stone-100 font-bold text-sm transition active:scale-90 cursor-pointer">+</button>
                 </div>
                 <button
                     type="button"
